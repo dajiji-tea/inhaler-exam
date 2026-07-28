@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吸入療法エキスパート 模擬試験</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1c2430; --sub:#5a6a7d; --line:#dfe5ec;
+  --brand:#0d6ea8; --brand-d:#095680; --ok:#0f8a5f; --ng:#c8382f; --warn:#b8730a;
+  --shadow:0 1px 3px rgba(20,40,60,.08),0 8px 24px rgba(20,40,60,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141a21; --card:#1c242e; --ink:#e8edf3; --sub:#9fb0c2; --line:#2e3a47;
+         --brand:#4aa8dd; --brand-d:#7cc4ee; --ok:#3fbb87; --ng:#f0736a; --warn:#e0a341;
+         --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,-apple-system,sans-serif;
+  line-height:1.75; font-size:16px; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}
+h2{font-size:17px;margin:0 0 12px}
+.lead{color:var(--sub);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.hidden{display:none !important}
+.btn{
+  appearance:none;border:1px solid transparent;background:var(--brand);color:#fff;
+  font:inherit;font-weight:700;padding:11px 20px;border-radius:8px;cursor:pointer;
+  transition:filter .15s; line-height:1.4;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{filter:brightness(.95)}
+.btn.ghost{background:transparent;color:var(--brand);border-color:var(--line)}
+.btn.quiet{background:transparent;color:var(--sub);border-color:var(--line);font-weight:500;padding:7px 14px;font-size:13px}
+.btn.wide{display:block;width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row.between{justify-content:space-between;align-items:center}
+label.opt{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-bottom:8px;background:var(--card)}
+label.opt:hover{border-color:var(--brand)}
+label.opt input{margin:5px 0 0}
+input[type=text],textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;padding:11px 13px;
+}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+textarea{min-height:110px;resize:vertical;line-height:1.7}
+.muted{color:var(--sub);font-size:13px}
+.tiny{font-size:12px;color:var(--sub)}
+
+/* 統計 */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-bottom:6px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.25;letter-spacing:-.01em}
+.stat span{font-size:11px;color:var(--sub)}
+.cat-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.cat-row .nm{flex:0 0 42%;color:var(--sub)}
+.cat-row .track{flex:1;height:9px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cat-row .fill{display:block;height:100%;background:var(--brand);border-radius:99px}
+.cat-row .pct{flex:0 0 92px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:4px;height:46px;margin-top:8px;
+       border-bottom:1px solid var(--line);justify-content:flex-start}
+.spark i{flex:0 0 auto;width:15px;background:var(--brand);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+
+/* 試験画面 */
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin:-20px 0 0}
+.progress{height:6px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--brand);color:#fff;letter-spacing:.04em}
+.pill.g{background:var(--sub)}
+.qtext{font-size:17px;font-weight:600;margin:4px 0 16px;line-height:1.85}
+.navmap{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.navmap button{
+  width:30px;height:30px;font-size:11px;border:1px solid var(--line);background:var(--card);
+  color:var(--sub);border-radius:6px;cursor:pointer;padding:0;font-family:inherit;
+}
+.navmap button.done{background:var(--brand);color:#fff;border-color:var(--brand)}
+.navmap button.cur{outline:2px solid var(--warn);outline-offset:1px}
+
+/* 結果 */
+.score{text-align:center;padding:6px 0 2px}
+.score b{font-size:52px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.score small{font-size:17px;color:var(--sub);font-weight:400}
+.verdict{text-align:center;font-weight:700;margin:8px 0 18px;font-size:15px}
+.verdict.pass{color:var(--ok)} .verdict.fail{color:var(--ng)}
+.bar{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.bar:last-child{border-bottom:0}
+.bar b{font-variant-numeric:tabular-nums}
+.rev{border:1px solid var(--line);border-left-width:4px;border-radius:9px;padding:14px 16px;margin-bottom:11px;background:var(--card)}
+.rev.c{border-left-color:var(--ok)} .rev.x{border-left-color:var(--ng)} .rev.p{border-left-color:var(--warn)}
+.rev .qn{font-size:12px;color:var(--sub);margin-bottom:5px}
+.rev .qq{font-weight:600;margin-bottom:9px}
+.rev .ln{font-size:14px;margin:4px 0}
+.rev .ln .k{color:var(--sub);display:inline-block;min-width:5.2em}
+.rev .ex{font-size:13px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px dotted var(--line)}
+.selfscore{margin-top:10px;padding-top:10px;border-top:1px dotted var(--line);font-size:13px}
+.selfscore label{margin-right:14px;cursor:pointer;white-space:nowrap}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;line-height:1.9}
+.notice{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--sub);margin-bottom:16px}
+@media (max-width:520px){
+  .qtext{font-size:16px}
+  .score b{font-size:44px}
+  .cat-row .nm{flex-basis:38%;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ スタート画面 ============ -->
+<section id="start">
+  <h1>吸入療法エキスパート 模擬試験</h1>
+  <p class="lead">日本喘息学会『第3回 吸入療法エキスパート資格認定試験』テキストに基づく学習用模擬試験</p>
+
+  <div class="card">
+    <h2>この模擬試験について</h2>
+    <p style="margin:0 0 12px;font-size:15px">
+      全<b id="poolN">300</b>問のプールから毎回ランダムに<b>50問</b>（穴埋め20問・マルバツ20問・記述10問）を出題します。
+      1問2点・<b>100点満点</b>、合格目安は80点です。所要時間の目安は40〜60分。
+    </p>
+    <p style="margin:0 0 14px;font-size:14px" class="muted">
+      穴埋めとマルバツは自動採点。記述式はキーワードによる仮採点のうえ、結果画面で模範解答を見ながら自分で点数を修正できます。
+      途中で「終了して採点する」を押せば、そこまでの回答で採点できます。
+    </p>
+    <label class="opt"><input type="checkbox" id="optWeak"><span>
+      <b>間違えた問題を優先して出題する</b>
+      <span class="tiny" style="display:block">過去に落とした問題を最大20問まで優先的に組み込みます</span>
+    </span></label>
+    <label class="opt"><input type="checkbox" id="optTimer" checked><span>経過時間を表示する</span></label>
+    <div style="margin-top:16px"><button class="btn wide" id="startBtn">試験を開始する</button></div>
+  </div>
+
+  <div class="card" id="statsCard">
+    <div class="row between" style="margin-bottom:14px">
+      <h2 style="margin:0">これまでの成績</h2>
+      <button class="btn quiet" id="resetBtn">記録を消去</button>
+    </div>
+    <div id="statsBody"></div>
+  </div>
+
+  <p class="foot">
+    出典：一般社団法人 日本喘息学会『第3回 吸入療法エキスパート資格認定試験』テキスト（全14ページ）<br>
+    学習用の非公式教材です。実際の試験の出題内容・配点とは異なります。
+  </p>
+</section>
+
+<!-- ============ 試験画面 ============ -->
+<section id="exam" class="hidden">
+  <div class="topbar">
+    <div class="row between" style="margin-bottom:7px">
+      <span class="tiny"><b id="qNo">1</b> / 50 問</span>
+      <span class="tiny" id="timer"></span>
+    </div>
+    <div class="progress"><i id="pbar"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="qhead">
+      <span class="pill" id="qType">穴埋め</span>
+      <span class="tiny" id="qCat"></span>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div id="qBody"></div>
+  </div>
+
+  <div class="row between">
+    <button class="btn ghost" id="prevBtn">← 前へ</button>
+    <button class="btn" id="nextBtn">次へ →</button>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="tiny" style="margin-bottom:6px">問題一覧（クリックで移動／青＝回答済み）</div>
+    <div class="navmap" id="navmap"></div>
+    <div style="margin-top:16px">
+      <button class="btn wide" id="finishBtn" style="background:var(--ok)">終了して採点する</button>
+      <p class="tiny" style="text-align:center;margin:8px 0 0">未回答のまま採点した場合、その問題は0点として計算されます</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 結果画面 ============ -->
+<section id="result" class="hidden">
+  <h1>採点結果</h1>
+  <div class="card">
+    <div class="score"><b id="scoreN">0</b><small> / 100点</small></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="partialNote"></div>
+    <div class="bar"><span>穴埋め（自動採点）</span><b id="sFill"></b></div>
+    <div class="bar"><span>マルバツ（自動採点）</span><b id="sTf"></b></div>
+    <div class="bar"><span>記述式（キーワード仮採点）</span><b id="sWr"></b></div>
+    <div class="bar"><span>所要時間</span><b id="sTime"></b></div>
+    <div class="row" style="margin-top:18px;gap:10px">
+      <button class="btn ghost" id="reviewBtn" style="flex:1">解答と解説を見る</button>
+      <button class="btn" id="againBtn" style="flex:1">もう一度挑戦する</button>
+    </div>
+  </div>
+
+  <div class="card" id="catCard">
+    <h2>今回の分野別成績</h2>
+    <div id="catBody"></div>
+  </div>
+
+  <div id="reviewWrap" class="hidden">
+    <div class="notice">
+      記述式は入力文に含まれるキーワードで仮採点しています。模範解答と見比べて、実際の出来に合わせて点数を選び直してください。
+      変更するとその場で合計点が再計算され、記録にも反映されます。
+    </div>
+    <div id="reviewBody"></div>
+    <button class="btn wide ghost" id="backTopBtn" style="margin-top:8px">最初の画面に戻る</button>
+  </div>
+  <p class="foot" id="resFoot"></p>
+</section>
+
+</div>
+
+<script id="pooldata" type="application/json">{"meta":{"title":"吸入療法エキスパート資格認定試験 模擬試験","source":"一般社団法人 日本喘息学会『第3回 吸入療法エキスパート資格認定試験』テキスト（全14ページ）に基づき作成","poolTotal":300,"poolComposition":{"fill":120,"tf":120,"written":60},"perExam":{"total":50,"fill":20,"tf":20,"written":10},"pointsPerQuestion":2,"totalPoints":100,"passLine":80,"note":"本模擬試験は学習用であり、実際の試験の出題内容・配点とは異なります。診療報酬点数（喘息治療管理料2＝400点、吸入薬指導加算＝30点・6か月に1回）は第3回テキストの記載に準拠しています。制度改定で変動するため、実務では最新の告示を確認してください。","categories":{"drug":"薬剤の種類と作用機序","device":"デバイスの種類と特徴","technique":"吸入操作手順・手技","aid":"補助器具（スペーサー・練習器）","teaching":"吸入指導・再確認","pediatric":"小児の吸入指導","special":"高齢者・COPD・妊娠授乳","liaison":"医薬連携・保険算定","storage":"保管・使用期限","nebulizer":"ネブライザー"}},"questions":[{"type":"fill","cat":"drug","cite":"p.2","q":"ICSの主な局所副作用は口腔カンジダ症と【　】である。","answer":"嗄声","accept":["嗄声","させい","声がれ","声枯れ"],"explain":"ICSの副作用は口腔カンジダ症・嗄声など。","id":"F001"},{"type":"fill","cat":"drug","cite":"p.2","q":"ICSは内服薬の約【　】の量で済むため副作用は最小限である。","answer":"1/10","accept":["1/10","10分の1","十分の一","１／１０"],"explain":"内服の約1/10量かつ気道投与で副作用最小限。","id":"F002"},{"type":"fill","cat":"drug","cite":"p.2","q":"LABAは喘息治療では単剤で使わず、必ず抗炎症薬である【　】と併用する。","answer":"ICS","accept":["ICS","吸入ステロイド","吸入ステロイド薬"],"explain":"LABA単剤は不可。必ずICSと併用。","id":"F003"},{"type":"fill","cat":"drug","cite":"p.3","q":"LAMAは開放隅角緑内障には使用可能だが、【　】隅角緑内障には禁忌である。","answer":"閉塞","accept":["閉塞","閉塞隅角"],"explain":"閉塞隅角緑内障には禁忌。眼科医に確認。","id":"F004"},{"type":"fill","cat":"device","cite":"p.3","q":"pMDIとは加圧噴霧式定量吸入器の略で、噴射と吸入の【　】が理解できる症例に適している。","answer":"同調","accept":["同調","タイミング"],"explain":"pMDIは噴射と吸入のタイミング（同調）が要る。","id":"F005"},{"type":"fill","cat":"device","cite":"p.3","q":"SMI（ソフトミスト吸入器）は噴霧時間が約【　】秒とゆっくり噴射されるため同調しやすい。","answer":"1.5","accept":["1.5","１．５","約1.5"],"explain":"約1.5秒かけてゆっくり噴射。","id":"F006"},{"type":"fill","cat":"device","cite":"p.3","q":"DPIは同調を必要としないが、そばをすすれる程度の【　】が必要である。","answer":"吸気流速","accept":["吸気流速","吸気流量","吸入流速"],"explain":"DPIは吸気流速（そばをすすれる程度）が必要。","id":"F007"},{"type":"fill","cat":"device","cite":"p.5","q":"シムビコートは喘息増悪時に長期管理と発作治療を兼ねる【　】療法ができる。","answer":"SMART","accept":["SMART","スマート","SMART療法"],"explain":"シムビコートはSMART療法が可能。","id":"F008"},{"type":"fill","cat":"device","cite":"p.5","q":"SMART療法では長期管理と発作治療を合わせて1日【　】吸入まで（一時的に12吸入まで増量可）とする。","answer":"8","accept":["8","８","8吸入"],"explain":"1日8吸入まで（一時的に合計12吸入まで）。","id":"F009"},{"type":"fill","cat":"technique","cite":"p.7","q":"吸入後のうがいは口の中3回、ノドの奥【　】回ずつ行う。","answer":"3","accept":["3","３","3回"],"explain":"口の中3回・ノドの奥3回ずつ。","id":"F010"},{"type":"fill","cat":"technique","cite":"p.7","q":"吸入操作では口からデバイスを外して約【　】秒間息止めをする。","answer":"5","accept":["5","５","5秒"],"explain":"約5秒間息止め。","id":"F011"},{"type":"fill","cat":"technique","cite":"p.7","q":"舌を下げて薬剤を気道に多く届ける吸入手技を【　】吸入という。","answer":"ホー","accept":["ホー","ほー","ホー吸入"],"explain":"「ホー吸入」で薬の通り道を広く保つ。","id":"F012"},{"type":"fill","cat":"liaison","cite":"p.10","q":"吸入薬指導加算を算定できるのは【　】薬局のみで、院内薬局では算定できない。","answer":"調剤","accept":["調剤","保険調剤"],"explain":"調剤薬局のみ算定可。","id":"F013"},{"type":"fill","cat":"teaching","cite":"p.10","q":"初回の吸入指導後、約【　】か月程度で吸入手技が自己流になるとされる。","answer":"6","accept":["6","６","6か月","約6"],"explain":"約6か月で自己流に。再指導は3〜6か月後。","id":"F014"},{"type":"fill","cat":"drug","cite":"p.11","q":"喘息症状出現時に用いる短時間作用性β2刺激薬の略語は【　】である。","answer":"SABA","accept":["SABA","サバ"],"explain":"SABA（サルブタモール・プロカテロール等）。","id":"F015"},{"type":"fill","cat":"storage","cite":"p.13","q":"未開封の吸入薬の有効期間は【　】年である。","answer":"2","accept":["2","２","2年"],"explain":"未開封の有効期間は2年。室温保存。","id":"F016"},{"type":"fill","cat":"pediatric","cite":"p.8","q":"小児の乳幼児では、ネブライザーよりも【　】とスペーサーの組み合わせを第一選択とする。","answer":"pMDI","accept":["pMDI","ピーエムディーアイ","定量吸入器"],"explain":"乳幼児はpMDI＋スペーサーが第一選択。","id":"F017"},{"type":"fill","cat":"device","cite":"p.5","q":"ジェヌエア（エクリラ）はボタンを押して小窓が赤色から【　】色になったら吸入可能である。","answer":"緑","accept":["緑","緑色","みどり"],"explain":"赤→緑で吸入可能。","id":"F018"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラーは吸入時に「【　】」と音が鳴るので吸えているか確認できる。","answer":"カラカラ","accept":["カラカラ","からから"],"explain":"カラカラ音で吸入を確認。","id":"F019"},{"type":"fill","cat":"drug","cite":"p.3","q":"吸入抗コリン薬（LAMA）は【　】肥大による排尿障害のある患者では禁忌である。","answer":"前立腺","accept":["前立腺","前立腺肥大"],"explain":"前立腺肥大の排尿障害では禁忌（中止で改善）。","id":"F020"},{"type":"fill","cat":"drug","cite":"p.2","q":"気道の炎症を抑えて咳や息苦しさを改善させる吸入薬は【　】である。","answer":"ICS","accept":["ICS","吸入ステロイド","吸入ステロイド薬"],"explain":"ICSは気道炎症を抑える基本薬。","id":"F021"},{"type":"fill","cat":"drug","cite":"p.2","q":"LABAの主な副作用には動悸、頭痛、【　】などがある。","answer":"振戦","accept":["振戦","しんせん","ふるえ","手のふるえ"],"explain":"LABAの副作用は動悸・頭痛・振戦。","id":"F022"},{"type":"fill","cat":"drug","cite":"p.3","q":"LAMAの副作用には口渇、排尿困難、【　】上昇などがある。","answer":"眼圧","accept":["眼圧"],"explain":"眼圧上昇に注意。","id":"F023"},{"type":"fill","cat":"device","cite":"p.3","q":"加圧噴霧式定量吸入器の略語は【　】である。","answer":"pMDI","accept":["pMDI","ピーエムディーアイ"],"explain":"pMDI＝加圧噴霧式定量吸入器。","id":"F024"},{"type":"fill","cat":"device","cite":"p.3","q":"レスピマットに代表される、約1.5秒かけてゆっくり噴射する吸入器を【　】という。","answer":"SMI","accept":["SMI","ソフトミスト","ソフトミスト吸入器","ソフトミストインヘラー"],"explain":"SMI（ソフトミスト吸入器）。","id":"F025"},{"type":"fill","cat":"device","cite":"p.3","q":"ドライパウダー製剤定量吸入器の略語は【　】である。","answer":"DPI","accept":["DPI","ディーピーアイ"],"explain":"DPI＝ドライパウダー製剤定量吸入器。","id":"F026"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラーは吸入流速が【　】L/分と遅くても吸入できる。","answer":"20","accept":["20","２０","20L"],"explain":"20L/分と遅くても吸入可。","id":"F027"},{"type":"fill","cat":"aid","cite":"p.6","q":"pMDI使用中で嗄声が出現したとき、【　】を使用すると大きい粒子が内部に残り嗄声が起きにくい。","answer":"スペーサー","accept":["スペーサー"],"explain":"スペーサーで口腔・咽喉への沈着を防ぐ。","id":"F028"},{"type":"fill","cat":"technique","cite":"p.7","q":"吸入操作では背筋を伸ばして十分に息を【　】。","answer":"吐く","accept":["吐く","はく","吐き出す"],"explain":"十分に息を吐いてから吸入する。","id":"F029"},{"type":"fill","cat":"technique","cite":"p.7","q":"DPIは勢いよく大きく吸入するが、例外として【　】はゆっくり大きく吸入する。","answer":"ブリーズヘラー","accept":["ブリーズヘラー"],"explain":"ブリーズヘラーはゆっくり大きく吸う。","id":"F030"},{"type":"fill","cat":"liaison","cite":"p.10","q":"吸入薬指導加算は【　】点を所定点数に加算できる。","answer":"30","accept":["30","３０","30点"],"explain":"吸入薬指導加算は30点。","id":"F031"},{"type":"fill","cat":"teaching","cite":"p.10","q":"吸入指導の再指導が必要となるタイミングは、初回吸入指導からおよそ【　】か月後である。","answer":"3〜6","accept":["3〜6","3～6","3から6","3-6","3~6"],"explain":"喘息増悪時や副作用出現時、初回から3〜6か月後。","id":"F032"},{"type":"fill","cat":"drug","cite":"p.11","q":"SABAの代表薬であるサルブタモールの商品名は【　】インヘラーである。","answer":"サルタノール","accept":["サルタノール"],"explain":"サルブタモール＝サルタノールインヘラー等。","id":"F033"},{"type":"fill","cat":"special","cite":"p.12","q":"妊娠中の吸入治療で、旧FDA薬剤胎児危険度分類でカテゴリーBとされる薬剤は【　】である。","answer":"ブデソニド","accept":["ブデソニド","budesonide"],"explain":"ブデソニドはカテゴリーB。","id":"F034"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザー吸入は坐位で【　】呼吸の状態で行う。","answer":"安静","accept":["安静","安静時"],"explain":"坐位・安静呼吸で行う。","id":"F035"},{"type":"fill","cat":"pediatric","cite":"p.9","q":"学童期の吸入指導では、pMDI＋マウスピース付きスペーサーまたは【　】を用いる。","answer":"DPI","accept":["DPI","ディーピーアイ"],"explain":"学童はpMDI＋スペーサーまたはDPI。","id":"F036"},{"type":"fill","cat":"aid","cite":"p.6","q":"pMDIの同調が困難な乳幼児・高齢者・障害がある方には【　】の使用を勧める。","answer":"スペーサー","accept":["スペーサー"],"explain":"同調困難例にはスペーサー。","id":"F037"},{"type":"fill","cat":"technique","cite":"p.12","q":"ICSによる嗄声の予防には、声を出しながら吸入前後に【　】を行う。","answer":"うがい","accept":["うがい","含嗽"],"explain":"声を出しながらのうがいが予防に有効。","id":"F038"},{"type":"fill","cat":"liaison","cite":"p.10","q":"吸入指導を薬剤師に依頼する際、医師は吸入指導【　】書を発行する。","answer":"依頼","accept":["依頼","依頼書"],"explain":"医師が吸入指導依頼書を発行。","id":"F039"},{"type":"fill","cat":"drug","cite":"p.11","q":"運動によって喘息症状が出やすい場合、SABAは運動の【　】分前に使用する。","answer":"10〜20","accept":["10〜20","10～20","10-20","10から20","10~20"],"explain":"運動の10〜20分前に使用。","id":"F040"},{"type":"fill","cat":"drug","cite":"p.2","q":"ICSの副作用である口腔【　】症の予防のために、吸入後のうがいが重要である。","answer":"カンジダ","accept":["カンジダ","かんじだ","カンジダ症"],"explain":"口腔カンジダ症の予防にうがい。","id":"F041"},{"type":"fill","cat":"drug","cite":"p.2","q":"喘息治療でLABAは単剤で用いず、必ず【　】と併用する。","answer":"ICS","accept":["ICS","吸入ステロイド","抗炎症薬"],"explain":"必ずICS（抗炎症薬）と併用。","id":"F042"},{"type":"fill","cat":"aid","cite":"p.3","q":"pMDIで同調が困難な小児・高齢者・寝たきりの症例でも、【　】を用いれば吸入可能である。","answer":"スペーサー","accept":["スペーサー"],"explain":"スペーサー併用で同調困難例も吸入可。","id":"F043"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラーは吸入口が【　】cmと長いのでホー吸入がしやすい。","answer":"2.8","accept":["2.8","２．８"],"explain":"吸入口2.8cmでホー吸入しやすい。","id":"F044"},{"type":"fill","cat":"technique","cite":"p.7","q":"吸入後うがいをして口腔内局所副作用を予防する。うがいができない場合は【　】して口腔内・咽頭部を洗い流す。","answer":"飲水","accept":["飲水","水を飲む","水分摂取"],"explain":"うがい不可時は飲水で洗い流す。","id":"F045"},{"type":"fill","cat":"technique","cite":"p.7","q":"DPIは吸入口に息が【　】ないように息を吐く。","answer":"かから","accept":["かから","かからない","当たら","当たらない"],"explain":"DPIは吸入口に息がかからないように吐く。","id":"F046"},{"type":"fill","cat":"aid","cite":"p.11","q":"スペーサーが必要となる代表例は、吸気の力が弱い【　】や高齢者である。","answer":"乳幼児","accept":["乳幼児","乳児","幼児","小児"],"explain":"吸気の弱い乳幼児・高齢者に有効。","id":"F047"},{"type":"fill","cat":"teaching","cite":"p.8","q":"吸入指導は、正しい吸入操作を確認できるまでは「【　】チェックする」ことが望ましい。","answer":"毎回","accept":["毎回","毎回チェック","受診ごと"],"explain":"確認できるまで毎回チェック。","id":"F048"},{"type":"fill","cat":"drug","cite":"p.11","q":"SABAのもう一つの代表薬プロカテロールの商品名は【　】エアーである。","answer":"メプチン","accept":["メプチン"],"explain":"プロカテロール＝メプチンエアー等。","id":"F049"},{"type":"fill","cat":"storage","cite":"p.13","q":"ビレーズトリ／ビベスピ（エアロスフィア）は、120吸入製剤では開封後【　】か月経過後に薬剤が残っていても破棄する。","answer":"3","accept":["3","３","3か月","3ヶ月"],"explain":"120吸入製剤は3か月で破棄（56吸入は6週間）。","id":"F050"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザーで口呼吸が困難で鼻呼吸になる場合は【　】クリップを用いる。","answer":"ノーズ","accept":["ノーズ","鼻","ノーズクリップ"],"explain":"ノーズクリップで口呼吸を促す。","id":"F051"},{"type":"fill","cat":"teaching","cite":"p.6","q":"吸入指導後、正しい吸入操作ができない場合や効果が不十分な場合は【　】の変更を検討する。","answer":"デバイス","accept":["デバイス","吸入デバイス","吸入器"],"explain":"効果不十分ならデバイス変更を検討。","id":"F052"},{"type":"fill","cat":"device","cite":"p.5","q":"SMART療法では一時的に1日合計【　】吸入まで増量が可能である。","answer":"12","accept":["12","１２","12吸入"],"explain":"一時的に合計12吸入まで。","id":"F053"},{"type":"fill","cat":"aid","cite":"p.6","q":"DPI練習器は【　】よく大きく吸う。","answer":"勢い","accept":["勢い","勢いよく","いきおい"],"explain":"DPIは勢いよく大きく吸う。","id":"F054"},{"type":"fill","cat":"special","cite":"p.13","q":"高齢者でDPI練習器の吸気量が低下している場合は【　】を選択する。","answer":"pMDI","accept":["pMDI","ピーエムディーアイ"],"explain":"吸気量低下時はpMDIを選択。","id":"F055"},{"type":"fill","cat":"liaison","cite":"p.6","q":"喘息治療管理料2の算定対象となるのは、6歳未満または【　】歳以上の患者でICSにスペーサーを必要とする場合である。","answer":"65","accept":["65","６５","65歳"],"explain":"6歳未満または65歳以上が対象。","id":"F056"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザーで音が静かなのは【　】式である。","answer":"メッシュ","accept":["メッシュ","メッシュ式"],"explain":"メッシュ式は静か。","id":"F057"},{"type":"fill","cat":"storage","cite":"p.13","q":"吸入薬は未開封・開封後いずれも【　】保存である。","answer":"室温","accept":["室温","常温"],"explain":"いずれも室温保存。","id":"F058"},{"type":"fill","cat":"drug","cite":"p.11","q":"LAMAは体内への吸収率が【　】く、常用量であれば全身性の副作用はほとんど問題にならない。","answer":"低","accept":["低","ひく","低い"],"explain":"吸収率が低く全身性副作用は軽微。","id":"F059"},{"type":"fill","cat":"pediatric","cite":"p.8","q":"乳児への吸入指導では、保護者が安定した抱っこで行い、【　】させることが重要である。","answer":"リラックス","accept":["リラックス","りらっくす"],"explain":"乳児はリラックスした環境が重要。","id":"F060"},{"type":"fill","cat":"teaching","cite":"p.2","q":"吸入療法エキスパートの到達目標には、患者が全国どこの医療機関を受診しても一定レベル以上の【　】が受けられることが挙げられている。","answer":"吸入指導","accept":["吸入指導","指導"],"explain":"到達目標（アウトカム）の一つ。","id":"F061"},{"type":"fill","cat":"drug","cite":"p.2","q":"ICSは気道の炎症（【　】）を抑えて、咳や息苦しさを改善させると患者に説明する。","answer":"ボヤ","accept":["ボヤ","ぼや","ぼ や","小火"],"explain":"テキストでは気道の炎症を「ボヤ」にたとえて説明している。","id":"F062"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザーで吸入液がなかなか減らないときは、【　】がマウスピースを介してネブライザー内へ逆流している可能性がある。","answer":"唾液","accept":["唾液","だえき","つば"],"explain":"ときどき器械をとめて口腔内の唾液を吐き出させる。","id":"F063"},{"type":"fill","cat":"drug","cite":"p.3","q":"LAMAの吸入時には【　】に薬剤が入らないように注意する。","answer":"眼","accept":["眼","目","め"],"explain":"眼圧上昇の副作用があるため。","id":"F064"},{"type":"fill","cat":"drug","cite":"p.3","q":"LAMAは開放隅角緑内障には使用可能だが、閉塞隅角緑内障には禁忌であり、判断に迷う場合は【　】に確認する。","answer":"眼科医","accept":["眼科医","眼科","眼科医師"],"explain":"疑わしい場合には眼科への相談が勧められる。","id":"F065"},{"type":"fill","cat":"device","cite":"p.4","q":"pMDIは長期管理薬と増悪（発作）治療薬（SABA、SAMA）のデバイスを【　】することができる。","answer":"統一","accept":["統一","統一化","そろえる","揃える"],"explain":"pMDIの利点の一つ。","id":"F066"},{"type":"fill","cat":"device","cite":"p.4","q":"ディスクヘラー®（フルタイド®・セレベント®）は【　】年3月で販売中止となった。","answer":"2022","accept":["2022","２０２２","2022年"],"explain":"第3回テキスト記載。","id":"F067"},{"type":"fill","cat":"device","cite":"p.5","q":"ツイストヘラー®（アズマネックス®）は2025年【　】月で販売中止となる。","answer":"10","accept":["10","１０","10月"],"explain":"第3回テキスト記載。","id":"F068"},{"type":"fill","cat":"device","cite":"p.4","q":"エリプタ®はデバイス操作が【　】なので誤操作が少ない。","answer":"ワンアクション","accept":["ワンアクション","1アクション","一動作","ワンステップ"],"explain":"エリプタの最大の特徴。","id":"F069"},{"type":"fill","cat":"device","cite":"p.5","q":"エリプタ®には【　】種類の製剤があり、同じデバイスの中で変更しやすい。","answer":"5","accept":["5","５","5種類"],"explain":"アニュイティ・エンクラッセ・レルベア・アノーロ・テリルジーの5剤。","id":"F070"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラー®のカプセルは絶対に【　】ないように説明する。","answer":"飲み込ま","accept":["飲み込ま","のみこま","飲みこま","内服し","服用し"],"explain":"カプセルは吸入用であり内服してはならない。","id":"F071"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラー®は操作前に手をよく【　】乾かしてから使用する。","answer":"洗って","accept":["洗って","あらって","洗い"],"explain":"手指の湿気で粉末が固まるのを防ぐ。","id":"F072"},{"type":"fill","cat":"device","cite":"p.5","q":"ブリーズヘラー®は吸入後に【　】がないかを確認できる。","answer":"残薬","accept":["残薬","のこり","残り","薬剤の残り"],"explain":"カプセル内の残薬を目視確認できる。","id":"F073"},{"type":"fill","cat":"device","cite":"p.5","q":"ハンディヘラー®（スピリーバ®）は【　】に穴をあける過程で誤操作をしやすいので、特に高齢者では確認をする。","answer":"カプセル","accept":["カプセル","かぷせる"],"explain":"穿孔操作の誤りに注意。","id":"F074"},{"type":"fill","cat":"device","cite":"p.5","q":"タービュヘイラー®の製剤のうち【　】®は喘息増悪（発作）時にSMART療法®ができる。","answer":"シムビコート","accept":["シムビコート","symbicort"],"explain":"パルミコートではなくシムビコート。","id":"F075"},{"type":"fill","cat":"device","cite":"p.3","q":"SMI（レスピマット®）は薬剤がなくなったら【　】されるため、適切にデバイスを更新できる。","answer":"ロック","accept":["ロック","施錠","ろっく"],"explain":"空打ち後の誤使用を防ぐ。","id":"F076"},{"type":"fill","cat":"device","cite":"p.5","q":"ジェヌエア®を用いる製剤名は【　】®である。","answer":"エクリラ","accept":["エクリラ"],"explain":"ジェヌエア＝エクリラ（杏林）。","id":"F077"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザーでマウスピースを介して呼吸ができない場合には【　】を用いる。","answer":"マスク","accept":["マスク","フェイスマスク"],"explain":"マスクは口と鼻に密着させて使用する。","id":"F078"},{"type":"fill","cat":"aid","cite":"p.6","q":"初回のデバイス処方時には【　】型練習器で音が出るか確認をする。","answer":"ホイッスル","accept":["ホイッスル","笛","ホイッスル型"],"explain":"DPI・pMDI・SMIそれぞれの練習器がある。","id":"F079"},{"type":"fill","cat":"aid","cite":"p.6","q":"pMDIのボンベを押しにくい場合は【　】の装着を勧める。","answer":"噴霧補助具","accept":["噴霧補助具","補助具","噴霧補助器具"],"explain":"スペーサーとは別の補助具。","id":"F080"},{"type":"fill","cat":"nebulizer","cite":"p.14","q":"ネブライザーでICS吸入後はうがい（または飲水）をし、【　】に付着した薬剤を拭き取る。","answer":"顔面","accept":["顔面","顔","かお"],"explain":"マスク使用時は顔面に薬剤が付着する。","id":"F081"},{"type":"fill","cat":"liaison","cite":"p.6","q":"喘息治療管理料2は施設要件を満たした場合に初回に限り【　】点が算定できる。","answer":"400","accept":["400","４００","400点"],"explain":"第3回テキスト記載の点数。診療報酬改定で変動しうるため最新の告示を確認すること。","id":"F082"},{"type":"fill","cat":"liaison","cite":"p.6","q":"喘息治療管理料2の算定にあたっては、スペーサーの使用方法などについて【　】を用いて説明し、内容の要点を診療録に記載する。","answer":"文書","accept":["文書","書面","文章"],"explain":"口頭のみでは不可。","id":"F083"},{"type":"fill","cat":"technique","cite":"p.7","q":"pMDIは吸入口を【　】で軽く咥えて口角に隙間を作り、隙間から噴射と同時に空気も吸い込む。","answer":"歯","accept":["歯","は"],"explain":"pMDIはDPI・SMIと咥え方が異なる。","id":"F084"},{"type":"fill","cat":"technique","cite":"p.7","q":"DPI・SMIは空気漏れがないように吸入口をしっかり咥えて【　】が開かないようにする。","answer":"口角","accept":["口角","こうかく","口"],"explain":"pMDIとは逆に隙間を作らない。","id":"F085"},{"type":"fill","cat":"technique","cite":"p.7","q":"口腔内局所副作用の予防には使用【　】の飲水を勧める。","answer":"前","accept":["前","まえ"],"explain":"使用後はうがいの後にも飲水・飲食を勧める。","id":"F086"},{"type":"fill","cat":"aid","cite":"p.7","q":"pMDIで同調が困難な場合はスペーサーを使用するが、その際はスペーサーの【　】方法についても説明する。","answer":"掃除","accept":["掃除","そうじ","洗浄","手入れ"],"explain":"衛生管理も指導内容に含まれる。","id":"F087"},{"type":"fill","cat":"technique","cite":"p.7","q":"ホー吸入では、アゴと吸入器の後ろを少し上げて吸入器のベクトルを【　】方向に向ける。","answer":"気管","accept":["気管","気道","きかん"],"explain":"薬の通り道を広く保つ。","id":"F088"},{"type":"fill","cat":"technique","cite":"p.7","q":"吸入薬の流入経路の途中には【　】があるため、そこに薬剤粒子が付着すると気道内への到達量が減ってしまう。","answer":"舌","accept":["舌","した","ベロ"],"explain":"ホー吸入の理論的根拠。","id":"F089"},{"type":"fill","cat":"teaching","cite":"p.7","q":"本人のみでは理解できない小児・高齢者・障害のある方などでは【　】に立ち会いを求める。","answer":"キーパーソン","accept":["キーパーソン","介護者","保護者","家族"],"explain":"理解と実行を支える人の同席が重要。","id":"F090"},{"type":"fill","cat":"teaching","cite":"p.7","q":"パンフレットのみの説明では不十分であるため、吸入操作【　】、実薬・練習器具を使って丁寧に説明する。","answer":"ビデオ","accept":["ビデオ","動画","映像"],"explain":"視覚教材の併用が推奨される。","id":"F091"},{"type":"fill","cat":"teaching","cite":"p.7","q":"初回の【　】の回数は統一されていないため、なるべく薬剤師がセッティングをしてから渡す。","answer":"空うち","accept":["空うち","空打ち","からうち","空撃ち"],"explain":"製剤ごとに異なるため薬剤師が事前設定する。","id":"F092"},{"type":"fill","cat":"teaching","cite":"p.7","q":"【　】してしまったときの空うちの回数も、あらかじめ説明しておく。","answer":"休薬","accept":["休薬","中断","休止","中止"],"explain":"再開時の空うちも指導内容。","id":"F093"},{"type":"fill","cat":"teaching","cite":"p.8","q":"2回目以後の吸入指導では、SABAの使用回数と【　】療法®の回数を把握する。","answer":"SMART","accept":["SMART","スマート","SMART療法"],"explain":"発作治療薬の使用状況はコントロールの指標。","id":"F094"},{"type":"fill","cat":"teaching","cite":"p.8","q":"2回目以後の指導では、吸入後のうがい、吸入口の掃除、スペーサーの【　】ができているかどうかを確認する。","answer":"洗浄","accept":["洗浄","せんじょう","掃除","手入れ"],"explain":"衛生管理の実施状況を確認する。","id":"F095"},{"type":"fill","cat":"liaison","cite":"p.8","q":"薬剤師が吸入薬指導加算を算定するには、吸入【　】箋の記載が必要である。","answer":"指導","accept":["指導"],"explain":"吸入指導箋の記載が要件。","id":"F096"},{"type":"fill","cat":"pediatric","cite":"p.8","q":"小児の吸入デバイスは大きくネブライザーと【　】に分類される。","answer":"定量吸入器","accept":["定量吸入器","定量式吸入器","MDI","吸入器"],"explain":"ネブライザーと定量吸入器の2分類。","id":"F097"},{"type":"fill","cat":"pediatric","cite":"p.8","q":"乳児が吸入を嫌がる場合は、ゲームや【　】を使って注意をそらす。","answer":"おもちゃ","accept":["おもちゃ","オモチャ","玩具"],"explain":"乳児期は気をそらす工夫が有効。","id":"F098"},{"type":"fill","cat":"pediatric","cite":"p.9","q":"幼児が吸入を嫌がる場合は、敵をやっつけるなどのストーリーや【　】システムを利用する。","answer":"ご褒美","accept":["ご褒美","ごほうび","褒美","報酬"],"explain":"幼児期は遊びと動機づけが有効。","id":"F099"},{"type":"fill","cat":"pediatric","cite":"p.9","q":"幼児への吸入指導では、わかりやすい言葉で説明し、実際に【　】を見せてから自分で試させる。","answer":"模範","accept":["模範","手本","お手本","見本"],"explain":"モデリングによる学習。","id":"F100"},{"type":"fill","cat":"pediatric","cite":"p.9","q":"小児では吸入のタイミングを【　】化し、一日の決まった時間に吸入を行い習慣化させる。","answer":"ルーチン","accept":["ルーチン","ルーティン","習慣"],"explain":"習慣化がアドヒアランスを高める。","id":"F101"},{"type":"fill","cat":"pediatric","cite":"p.9","q":"小児ではデバイスに【　】などを貼ってカスタマイズするとよい。","answer":"ステッカー","accept":["ステッカー","シール","すてっかー"],"explain":"自分のものという意識を持たせる。","id":"F102"},{"type":"fill","cat":"pediatric","cite":"p.8","q":"学童では吸入の意義を理解することで、【　】能力を向上させることが期待される。","answer":"自己管理","accept":["自己管理","セルフマネジメント","自己コントロール"],"explain":"学童期は理解に基づく自立を促す。","id":"F103"},{"type":"fill","cat":"liaison","cite":"p.10","q":"薬剤師は吸入薬指導加算を【　】か月に1回のみ算定できる。","answer":"6","accept":["6","６","6か月","6ヶ月","六"],"explain":"30点、6か月に1回のみ、調剤薬局のみ算定可。","id":"F104"},{"type":"fill","cat":"liaison","cite":"p.10","q":"医師は薬剤師からの吸入指導【　】書を必ず確認する。","answer":"報告","accept":["報告"],"explain":"依頼書は医師→薬剤師、報告書は薬剤師→医師。","id":"F105"},{"type":"fill","cat":"drug","cite":"p.11","q":"LAMAの局所副作用として口渇や【　】が問題となるため、薬剤が口腔内になるべく付着しない吸入手技を心がける。","answer":"苦味","accept":["苦味","にがみ","苦み"],"explain":"LAMA特有の局所副作用。","id":"F106"},{"type":"fill","cat":"technique","cite":"p.11","q":"局所副作用が強い場合には、吸入前後に十分な時間をかけてうがいする、吸入のあとに【　】をするなどの工夫が必要である。","answer":"食事","accept":["食事","しょくじ","飲食"],"explain":"口腔内に残った薬剤を洗い流す。","id":"F107"},{"type":"fill","cat":"technique","cite":"p.11","q":"うがいができない場合でも、食事の直前に吸入する、普段から【　】を噛んで唾液分泌を促すなどで口腔内の薬剤量を減らせる。","answer":"ガム","accept":["ガム","がむ","チューインガム"],"explain":"唾液による自浄作用を利用する。","id":"F108"},{"type":"fill","cat":"drug","cite":"p.12","q":"どのような状態になった時にどう自己対処するかを示すプランを【　】という。","answer":"アクションプラン","accept":["アクションプラン","喘息アクションプラン","action plan"],"explain":"SABA無効時の対応にも用いる。","id":"F109"},{"type":"fill","cat":"drug","cite":"p.12","q":"SABAを使用しても症状が悪化する場合は、受診を勧めるかアクションプランに従って経口【　】薬を服用するように説明する。","answer":"ステロイド","accept":["ステロイド","副腎皮質ステロイド","ステロイド薬"],"explain":"経口ステロイド薬の頓用を含むプラン。","id":"F110"},{"type":"fill","cat":"drug","cite":"p.12","q":"ICSで嗄声が出現したら、ICS減量あるいはデバイスの変更（DPIから【　】）を考慮する。","answer":"pMDI","accept":["pMDI","ピーエムディーアイ","加圧噴霧式定量吸入器"],"explain":"DPI→pMDIへの変更を考慮する。","id":"F111"},{"type":"fill","cat":"drug","cite":"p.12","q":"重症喘息では嗄声が出現してもICSを継続使用することがあり、その際にはICSは【　】量で使用する。","answer":"必要最小","accept":["必要最小","最小","必要最少","最少"],"explain":"継続と副作用軽減の両立を図る。","id":"F112"},{"type":"fill","cat":"special","cite":"p.13","q":"吸入喘息治療薬は【　】中に移行することが知られているが、乳児の発育への悪影響は稀とされている。","answer":"乳汁","accept":["乳汁","母乳","にゅうじゅう"],"explain":"母乳栄養の有益性を考慮し授乳継続を検討する。","id":"F113"},{"type":"fill","cat":"special","cite":"p.13","q":"高齢者でDPI練習器の吸気量が低下していればpMDIを選択するが、pMDI練習器でも音が鳴らなければスペーサーの装着もしくは【　】吸入が考慮される。","answer":"ネブライザー","accept":["ネブライザー","ネブライザ","吸入器"],"explain":"吸気力が不足する場合の最終手段。","id":"F114"},{"type":"fill","cat":"special","cite":"p.13","q":"手指筋力が弱くてpMDIのキャニスターが押しづらい場合は、付属の【　】を装着すれば押しやすくなる。","answer":"吸入補助具","accept":["吸入補助具","補助具","噴霧補助具"],"explain":"高齢者の手指機能に応じた工夫。","id":"F115"},{"type":"fill","cat":"teaching","cite":"p.13","q":"吸入アドヒアランスが低い場合、1日2回製剤より1日【　】回吸入製剤への変更が効果的な場合がある。","answer":"1","accept":["1","１","1回","一"],"explain":"服薬回数の削減はアドヒアランス改善に有効。","id":"F116"},{"type":"fill","cat":"storage","cite":"p.13","q":"吸入薬の使用期限は、吸入器【　】と個装箱に表示されている。","answer":"本体","accept":["本体","ほんたい","器具本体"],"explain":"両方に表示がある。","id":"F117"},{"type":"fill","cat":"storage","cite":"p.13","q":"ディスカス®は開封後も使用期限まで使用可能だが、フルタイド®は【　】か月以内に使用する。","answer":"12","accept":["12","１２","12か月","12ヶ月"],"explain":"使用期限を超えないことが前提。","id":"F118"},{"type":"fill","cat":"storage","cite":"p.13","q":"エアロスフィア（ビレーズトリ／ビベスピ）の56吸入製剤は、開封後【　】週間経過後に薬剤が残っていても破棄する。","answer":"6","accept":["6","６","6週間","六"],"explain":"120吸入製剤は3か月。","id":"F119"},{"type":"fill","cat":"special","cite":"p.14","q":"COPD患者には、自分のペースで【　】息を吐くように指導する。","answer":"ゆっくり","accept":["ゆっくり","ゆっくりと","徐々に"],"explain":"COPDでは呼気に時間がかかる。","id":"F120"},{"type":"tf","cat":"drug","cite":"p.2","q":"ICSは症状がなくても定期的に吸入する。","answer":true,"explain":"正しい。ICSは定期吸入が基本。","id":"T001"},{"type":"tf","cat":"drug","cite":"p.2","q":"LABAは喘息では単剤で使用してよい。","answer":false,"explain":"誤り。必ずICSと併用する。","id":"T002"},{"type":"tf","cat":"drug","cite":"p.2","q":"口腔カンジダ症の予防には、吸入前にうがいをすれば吸入後のうがいは不要である。","answer":false,"explain":"誤り。口腔カンジダ症の予防には吸入後のうがいが重要（使用前の飲水も勧められる）。","id":"T003"},{"type":"tf","cat":"drug","cite":"p.3","q":"LAMAの吸入時は眼に薬剤が入らないように注意する。","answer":true,"explain":"正しい。眼圧上昇に注意。","id":"T004"},{"type":"tf","cat":"drug","cite":"p.3","q":"前立腺肥大症による排尿障害でLAMAが禁忌の患者でも、薬剤を中止すれば速やかに症状は改善する。","answer":true,"explain":"正しい。","id":"T005"},{"type":"tf","cat":"device","cite":"p.3","q":"SMI（ソフトミスト吸入器）はアルコール臭が強く、アルコール過敏症には使用できない。","answer":false,"explain":"誤り。SMIは無臭でアルコール過敏症にも使用可。","id":"T006"},{"type":"tf","cat":"device","cite":"p.3","q":"DPIは吸気流速が不要で、ゆっくり弱く吸ってよい。","answer":false,"explain":"誤り。DPIは勢いよく大きく吸う。","id":"T007"},{"type":"tf","cat":"aid","cite":"p.6","q":"pMDIで同調が困難な場合はスペーサーの装着が望ましい。","answer":true,"explain":"正しい。","id":"T008"},{"type":"tf","cat":"device","cite":"p.5","q":"ブリーズヘラーのカプセルは水と一緒に飲み込んで服用する。","answer":false,"explain":"誤り。カプセルは絶対に飲み込まない。","id":"T009"},{"type":"tf","cat":"aid","cite":"p.5","q":"DPIの練習器で勢いよく吸入して音が鳴れば、どのデバイスでも吸入可能である。","answer":true,"explain":"正しい。","id":"T010"},{"type":"tf","cat":"aid","cite":"p.6","q":"pMDI練習器・SMI練習器はゆっくり大きく吸い、5秒間音が鳴るのが望ましい。","answer":true,"explain":"正しい。","id":"T011"},{"type":"tf","cat":"teaching","cite":"p.8","q":"吸入指導は初回導入時のみ行えばよい。","answer":false,"explain":"誤り。確認できるまで毎回チェックが望ましい。","id":"T012"},{"type":"tf","cat":"liaison","cite":"p.10","q":"吸入薬指導加算は院内薬局でも算定できる。","answer":false,"explain":"誤り。調剤薬局のみ算定可。","id":"T013"},{"type":"tf","cat":"teaching","cite":"p.11","q":"一般に3回以上の指導で効果が上がり、吸入手技のエラーが減少する。","answer":true,"explain":"正しい。","id":"T014"},{"type":"tf","cat":"special","cite":"p.10","q":"認知症のある高齢者では再指導を必ず介護者と一緒に行い、1日1回の吸入に変更して介護者の負担を減らす。","answer":true,"explain":"正しい。","id":"T015"},{"type":"tf","cat":"drug","cite":"p.11","q":"LAMAはステップ2〜3で低〜中用量ICSへの上乗せ効果がLABAと同等である。","answer":true,"explain":"正しい。","id":"T016"},{"type":"tf","cat":"drug","cite":"p.3","q":"閉塞隅角緑内障の患者に抗コリン薬（LAMA）を投与してよい。","answer":false,"explain":"誤り。閉塞隅角緑内障には禁忌。","id":"T017"},{"type":"tf","cat":"device","cite":"p.5","q":"スイングヘラー®（メプチン®）は、小児では1回に1吸入、1日最大4回4吸入までである。","answer":true,"explain":"正しい。成人は1回1〜2吸入、1日最大4回8吸入まで。","id":"T018"},{"type":"tf","cat":"drug","cite":"p.12","q":"ICSで嗄声が出現したら、まずICS増量を第一に考慮する。","answer":false,"explain":"誤り。ICS減量やデバイス変更を考慮。","id":"T019"},{"type":"tf","cat":"storage","cite":"p.13","q":"吸入薬は未開封・開封後いずれも冷蔵庫で保存する。","answer":false,"explain":"誤り。いずれも室温保存。","id":"T020"},{"type":"tf","cat":"storage","cite":"p.13","q":"エリプタ®製剤は、開封後6週間以内の使用が推奨されている。","answer":true,"explain":"正しい。ディスカス®は開封後も使用期限まで使用可（フルタイド®は12か月以内）。","id":"T021"},{"type":"tf","cat":"special","cite":"p.14","q":"COPDでは吸気流速が不十分な場合があるため、練習器で音が出るか必ず確認する。","answer":true,"explain":"正しい。","id":"T022"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"ネブライザー吸入では啼泣させたほうが薬剤がよく入る。","answer":false,"explain":"誤り。啼泣で吸気流速が速くなり沈着し効率低下。","id":"T023"},{"type":"tf","cat":"teaching","cite":"p.13","q":"吸入アドヒアランス低下の目安として、処方個数比率が80%未満であることが参考になる。","answer":true,"explain":"正しい。","id":"T024"},{"type":"tf","cat":"device","cite":"p.4","q":"エリプタはワンアクション操作で誤操作が少ない。","answer":true,"explain":"正しい。","id":"T025"},{"type":"tf","cat":"drug","cite":"p.2","q":"ICSは気管支を広げることによって息苦しさを改善させる薬である。","answer":false,"explain":"誤り。気管支を広げるのはLABA・LAMA。ICSは気道の炎症を抑える。","id":"T026"},{"type":"tf","cat":"drug","cite":"p.3","q":"LAMAは気管支を広げて息苦しさを改善させる。","answer":true,"explain":"正しい。","id":"T027"},{"type":"tf","cat":"device","cite":"p.3","q":"SMIは無臭であるためアルコール過敏症にも使用できる。","answer":true,"explain":"正しい。","id":"T028"},{"type":"tf","cat":"device","cite":"p.3","q":"pMDIは使用する製剤によりアルコール臭が問題となる場合がある。","answer":true,"explain":"正しい。","id":"T029"},{"type":"tf","cat":"device","cite":"p.3","q":"DPIはアルコール臭があるためアルコール過敏症には使用できない。","answer":false,"explain":"誤り。DPIはアルコール臭がなく使用可。","id":"T030"},{"type":"tf","cat":"device","cite":"p.4","q":"ディスカスは操作が煩雑で誤操作が多い。","answer":false,"explain":"誤り。ディスカスは操作が簡便。","id":"T031"},{"type":"tf","cat":"device","cite":"p.5","q":"エリプタには5種類の製剤があり、同じデバイスの中で変更しやすい。","answer":true,"explain":"正しい。","id":"T032"},{"type":"tf","cat":"device","cite":"p.5","q":"ハンディヘラーはカプセルに穴をあける過程で誤操作をしやすいので、特に高齢者では確認する。","answer":true,"explain":"正しい。","id":"T033"},{"type":"tf","cat":"technique","cite":"p.7","q":"pMDIは吸入口を歯で軽く咥え、口角に隙間を作って噴射と同時に空気も吸い込む。","answer":true,"explain":"正しい。","id":"T034"},{"type":"tf","cat":"technique","cite":"p.7","q":"DPI・SMIは口角を開けて空気を漏らしながら吸入する。","answer":false,"explain":"誤り。空気漏れがないようにしっかり咥える。","id":"T035"},{"type":"tf","cat":"technique","cite":"p.7","q":"pMDI・SMIはゆっくり大きく吸入する。","answer":true,"explain":"正しい。","id":"T036"},{"type":"tf","cat":"technique","cite":"p.7","q":"うがいが不可能な場合は飲水して口腔内・咽頭部を洗い流すとよい。","answer":true,"explain":"正しい。","id":"T037"},{"type":"tf","cat":"liaison","cite":"p.12","q":"吸入指導報告書には指導前後の吸入手技の評価を記載すると役に立つ。","answer":true,"explain":"正しい。","id":"T038"},{"type":"tf","cat":"special","cite":"p.13","q":"授乳中は吸入喘息治療薬が乳汁中に移行するため、必ず授乳を中止する。","answer":false,"explain":"誤り。悪影響は稀で、授乳継続を検討する。","id":"T039"},{"type":"tf","cat":"special","cite":"p.14","q":"COPD患者では息こらえは5秒間が望ましいが、苦しいようなら可能な限りでよい。","answer":true,"explain":"正しい。","id":"T040"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"ネブライザーはすべての年齢層で使用できる。","answer":true,"explain":"正しい。","id":"T041"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"メッシュ式ネブライザーはジェット式より動作音が大きい。","answer":false,"explain":"誤り。メッシュ式は音が静か。","id":"T042"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"マスクを用いるネブライザー吸入では、薬剤が目に入らないように注意する。","answer":true,"explain":"正しい。","id":"T043"},{"type":"tf","cat":"teaching","cite":"p.13","q":"1日2回製剤より1日1回吸入製剤への変更がアドヒアランス改善に効果的な場合がある。","answer":true,"explain":"正しい。","id":"T044"},{"type":"tf","cat":"special","cite":"p.12","q":"現在の吸入喘息薬は、配合薬を含めてブデソニドに準じるとされている。","answer":true,"explain":"正しい。ブデソニドは旧FDA薬剤胎児危険度分類でカテゴリーB。","id":"T045"},{"type":"tf","cat":"drug","cite":"p.11","q":"SABAを使用しても症状が悪化する場合は医療機関の受診を勧める。","answer":true,"explain":"正しい。","id":"T046"},{"type":"tf","cat":"device","cite":"p.5","q":"スイングヘラー（メプチン）は長期管理薬として毎日定期的に使用する。","answer":false,"explain":"誤り。喘息増悪（発作）時にのみ用いる。","id":"T047"},{"type":"tf","cat":"pediatric","cite":"p.9","q":"幼児が吸入を嫌がる場合は、ストーリーやご褒美システムを利用するとよい。","answer":true,"explain":"正しい。","id":"T048"},{"type":"tf","cat":"device","cite":"p.5","q":"タービュヘイラーのパルミコート・シムビコートは薬剤量の微調節ができる。","answer":true,"explain":"正しい。","id":"T049"},{"type":"tf","cat":"drug","cite":"p.2","q":"ICSはステロイドなので内服薬より多い量が必要で副作用が強い。","answer":false,"explain":"誤り。内服の約1/10量で副作用最小限。","id":"T050"},{"type":"tf","cat":"drug","cite":"p.2","q":"LABAは気道の炎症を抑えることで喘息症状を改善させる。","answer":false,"explain":"誤り。LABAは気管支を広げる薬で、炎症を抑えるのはICS。だから必ずICSと併用する。","id":"T051"},{"type":"tf","cat":"drug","cite":"p.2","q":"ICSの主な局所副作用は口渇と排尿困難である。","answer":false,"explain":"誤り。それはLAMAの副作用。ICSの局所副作用は口腔カンジダ症・嗄声。","id":"T052"},{"type":"tf","cat":"drug","cite":"p.3","q":"LAMAは症状があるときだけ頓用で吸入する。","answer":false,"explain":"誤り。症状がなくても定期的に吸入する。","id":"T053"},{"type":"tf","cat":"device","cite":"p.3","q":"SMIは粒子が小さいため末梢気道まで到達しやすい。","answer":true,"explain":"正しい。","id":"T054"},{"type":"tf","cat":"device","cite":"p.3","q":"SMIは薬剤がなくなってもロックされないので、残量に注意が必要である。","answer":false,"explain":"誤り。なくなるとロックされる。","id":"T055"},{"type":"tf","cat":"device","cite":"p.5","q":"ブリーズヘラー®は、濡れた手のまま操作しても問題ない。","answer":false,"explain":"誤り。手をよく洗って乾かしてから操作する。","id":"T056"},{"type":"tf","cat":"device","cite":"p.5","q":"ジェヌエアはボタンを押して小窓が緑色から赤色になったら吸入可能である。","answer":false,"explain":"誤り。赤色から緑色で吸入可能。","id":"T057"},{"type":"tf","cat":"device","cite":"p.5","q":"スイングヘラー（メプチン）で成人は1回1〜2吸入、1日最大8吸入までである。","answer":true,"explain":"正しい。","id":"T058"},{"type":"tf","cat":"nebulizer","cite":"p.5","q":"吸入液（パルミコート）はジェットネブライザーを使用し、同調が不要である。","answer":true,"explain":"正しい。","id":"T059"},{"type":"tf","cat":"device","cite":"p.3","q":"pMDIはDPIと同様に、噴射と吸入の同調を必要としない。","answer":false,"explain":"誤り。同調が必要なのはpMDI。DPIは同調不要だが吸気流速が必要。","id":"T060"},{"type":"tf","cat":"technique","cite":"p.7","q":"ホー吸入では舌を上げて吸入する。","answer":false,"explain":"誤り。舌を下げる。","id":"T061"},{"type":"tf","cat":"technique","cite":"p.7","q":"舌に薬剤粒子が付着すると気道内への到達量が減ってしまう。","answer":true,"explain":"正しい。","id":"T062"},{"type":"tf","cat":"teaching","cite":"p.7","q":"初回吸入指導はパンフレットのみの説明で十分である。","answer":false,"explain":"誤り。ビデオ・実薬・練習器を使って丁寧に説明。","id":"T063"},{"type":"tf","cat":"teaching","cite":"p.7","q":"2回目以後の吸入指導では、自己判断で中止や減量していないか確認する。","answer":true,"explain":"正しい。","id":"T064"},{"type":"tf","cat":"liaison","cite":"p.10","q":"吸入指導依頼書は薬剤師が医師に発行する。","answer":false,"explain":"誤り。医師が薬剤師に発行する。","id":"T065"},{"type":"tf","cat":"drug","cite":"p.11","q":"LAMAの局所副作用として口渇や苦味が問題となる。","answer":true,"explain":"正しい。","id":"T066"},{"type":"tf","cat":"special","cite":"p.12","q":"妊娠中に喘息増悪が胎児に影響を及ぼす危険性が高いと判断される場合、吸入薬は中止すべきである。","answer":false,"explain":"誤り。継続させるよう指導すべき。","id":"T067"},{"type":"tf","cat":"aid","cite":"p.6","q":"pMDIのボンベを押しにくい場合は噴霧補助具の装着を勧める。","answer":true,"explain":"正しい。","id":"T068"},{"type":"tf","cat":"special","cite":"p.13","q":"認知機能低下例では介護者によるpMDIの吸入補助（スペーサー併用も考慮）が有用である。","answer":true,"explain":"正しい。","id":"T069"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"ネブライザーのマウスピースは口から離して使用したほうが吸入効率が高い。","answer":false,"explain":"誤り。離れると効率低下。しっかり咥える。","id":"T070"},{"type":"tf","cat":"teaching","cite":"p.13","q":"ポリファーマシーの症例では吸入アドヒアランスが低下する可能性がある。","answer":true,"explain":"正しい。","id":"T071"},{"type":"tf","cat":"pediatric","cite":"p.9","q":"幼児には難しい専門用語で吸入手順を説明するのがよい。","answer":false,"explain":"誤り。わかりやすい言葉で説明する。","id":"T072"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"SARS-CoV-2パンデミック時などにはネブライザーは個室で使用し換気を十分に行う。","answer":true,"explain":"正しい。","id":"T073"},{"type":"tf","cat":"drug","cite":"p.7","q":"ICSは世界中で使われる最も基本となる喘息薬である。","answer":true,"explain":"正しい。","id":"T074"},{"type":"tf","cat":"liaison","cite":"p.8","q":"吸入補助具（スペーサー）を6歳未満の患者に提供し服薬指導を行った場合、初回に限り喘息治療管理料2が算定できる。","answer":true,"explain":"正しい。","id":"T075"},{"type":"tf","cat":"teaching","cite":"p.2","q":"吸入療法エキスパートの到達目標には「医療連携を理解し、実践することができる」が含まれる。","answer":true,"explain":"正しい。到達目標（アウトカム）の一つ。","id":"T076"},{"type":"tf","cat":"drug","cite":"p.2","q":"LABAの副作用で減量・中止が必要と思われる場合は、患者の自己判断で中止させる。","answer":false,"explain":"誤り。医師に相談するよう説明する。","id":"T077"},{"type":"tf","cat":"drug","cite":"p.2","q":"ICSで嗄声が生じたら医師に相談するよう患者に説明する。","answer":true,"explain":"正しい。","id":"T078"},{"type":"tf","cat":"device","cite":"p.4","q":"レスピマット®は瞬間的に噴射されるため、吸気力が弱い患者では同調が難しい。","answer":false,"explain":"誤り。約1.5秒かけてゆっくり噴射するため、吸気力が弱くても吸入可能で同調しやすい。","id":"T079"},{"type":"tf","cat":"device","cite":"p.5","q":"パルミコート®とシムビコート®は、いずれもタービュヘイラー®を用いる製剤である。","answer":true,"explain":"正しい。オーキシス®も同じ。","id":"T080"},{"type":"tf","cat":"device","cite":"p.5","q":"アテキュラ®やエナジア®はブリーズヘラー®を用いる製剤である。","answer":true,"explain":"正しい。オンブレス®・シーブリ®・ウルティブロ®も同様。","id":"T081"},{"type":"tf","cat":"nebulizer","cite":"p.5","q":"吸入液（パルミコート®）は、デバイス操作ができない小児・高齢者・障害のある方でも介助があれば吸入可能である。","answer":true,"explain":"正しい。同調も不要。","id":"T082"},{"type":"tf","cat":"aid","cite":"p.6","q":"DPIの練習器で音が鳴らない場合でも、実薬であれば問題なく吸入できる。","answer":false,"explain":"誤り。練習器で音が出るか確認し、鳴らなければデバイス選択を見直す。","id":"T083"},{"type":"tf","cat":"teaching","cite":"p.6","q":"正しい操作ができない場合や効果が不十分な場合は、まず吸入薬の増量を検討する。","answer":false,"explain":"誤り。デバイスの変更を検討する。","id":"T084"},{"type":"tf","cat":"aid","cite":"p.6","q":"pMDI使用中に嗄声が出た場合、スペーサーを使用すると大きい粒子がスペーサー内に残るため嗄声が起きにくい。","answer":true,"explain":"正しい。口腔・咽喉部への不要な沈着を防ぐ。","id":"T085"},{"type":"tf","cat":"aid","cite":"p.6","q":"ホイッスル型練習器は、初回のデバイス処方時にのみ使用する。","answer":false,"explain":"誤り。吸入指導の際にも適宜使用し、吸えているかどうかを確認する。","id":"T086"},{"type":"tf","cat":"liaison","cite":"p.6","q":"喘息治療管理料2は、要件を満たせば受診のたびに繰り返し算定できる。","answer":false,"explain":"誤り。初回に限り算定できる。","id":"T087"},{"type":"tf","cat":"technique","cite":"p.7","q":"DPIでは吸入口に息がかからないように息を吐いてから吸入する。","answer":true,"explain":"正しい。呼気の湿気で粉末が固まるのを防ぐ。","id":"T088"},{"type":"tf","cat":"technique","cite":"p.7","q":"ICS吸入後は、うがいの後にも飲水・飲食を勧める。","answer":true,"explain":"正しい。使用前の飲水も勧められる。","id":"T089"},{"type":"tf","cat":"teaching","cite":"p.7","q":"初回の空うちの回数はすべての製剤で統一されている。","answer":false,"explain":"誤り。統一されていないため薬剤師がセッティングしてから渡す。","id":"T090"},{"type":"tf","cat":"teaching","cite":"p.7","q":"吸入回数を守れているかの確認は、薬剤師が一方的に説明するより患者さんに答えさせたほうがよい。","answer":true,"explain":"正しい。理解度と実際の使用状況を把握できる。","id":"T091"},{"type":"tf","cat":"liaison","cite":"p.8","q":"吸入指導は薬剤師が単独で完結させるべきもので、担当医への連絡は不要である。","answer":false,"explain":"誤り。担当医と吸入指導を行う薬剤師との連携を密にとる。","id":"T092"},{"type":"tf","cat":"pediatric","cite":"p.8","q":"小児では発達段階に応じた吸入デバイスの選択が重要である。","answer":true,"explain":"正しい。","id":"T093"},{"type":"tf","cat":"pediatric","cite":"p.8","q":"ネブライザーは吸入に時間がかかるため、集中できないと吸入効率が低下しアドヒアランスも低下しやすい。","answer":true,"explain":"正しい。そのため乳幼児ではpMDI＋スペーサーが第一選択。","id":"T094"},{"type":"tf","cat":"pediatric","cite":"p.8","q":"乳児にはDPIを第一選択とする。","answer":false,"explain":"誤り。乳児はネブライザーまたはpMDI＋マスク付きスペーサー。DPIは学童以降。","id":"T095"},{"type":"tf","cat":"pediatric","cite":"p.9","q":"幼児ではマスク付きまたはマウスピース付きのスペーサーを用いる。","answer":true,"explain":"正しい。発達に応じて選択する。","id":"T096"},{"type":"tf","cat":"pediatric","cite":"p.8","q":"小児では吸入方法の繰り返し練習や、定期的なフォローアップとフィードバックが正しい吸入方法の定着を促す。","answer":true,"explain":"正しい。","id":"T097"},{"type":"tf","cat":"pediatric","cite":"p.8","q":"小児の吸入指導では、年齢層ごとに異なる心理的なサポートが必要である。","answer":true,"explain":"正しい。乳児・幼児・学童で対応が異なる。","id":"T098"},{"type":"tf","cat":"liaison","cite":"p.10","q":"医師が薬剤師に吸入指導を依頼するのは、吸入薬の初回処方時に限られる。","answer":false,"explain":"誤り。コントロール悪化時や吸入手技不良が判明した時にも依頼が望ましい。","id":"T099"},{"type":"tf","cat":"liaison","cite":"p.10","q":"吸入薬指導加算の算定には、患者の同意を得たうえで指導を行うことが必要である。","answer":true,"explain":"正しい。文書および練習用吸入器等を用いる。","id":"T100"},{"type":"tf","cat":"liaison","cite":"p.10","q":"吸入薬指導加算では、保険医療機関への情報提供は口頭で伝えれば足りる。","answer":false,"explain":"誤り。文書により情報提供した場合に算定できる。","id":"T101"},{"type":"tf","cat":"special","cite":"p.10","q":"認知症のある高齢者への再指導は、患者本人のみで行うのが望ましい。","answer":false,"explain":"誤り。必ず介護者と一緒に行い、1日1回の吸入に変更して介護者の負担を減らす。","id":"T102"},{"type":"tf","cat":"pediatric","cite":"p.11","q":"学童以下の乳児・幼児期への吸入指導は、嫌がっても無理矢理に吸入させることが重要である。","answer":false,"explain":"誤り。保護者やきょうだいが楽しそうに吸入する姿をみせてまねさせる。","id":"T103"},{"type":"tf","cat":"pediatric","cite":"p.11","q":"小児では受診ごとに吸入指導を行い、できたら褒めてあげるとよい。","answer":true,"explain":"正しい。","id":"T104"},{"type":"tf","cat":"aid","cite":"p.11","q":"肋骨骨折の痛みのため吸入が困難な場合も、スペーサーの使用を医師に進言してよい。","answer":true,"explain":"正しい。テキストに挙げられた進言すべき症例の一つ。","id":"T105"},{"type":"tf","cat":"technique","cite":"p.11","q":"ゆっくり深く長く吸う手技やホー吸入は、薬剤が口腔内や咽頭へ沈着する量を減らすことが期待できる。","answer":true,"explain":"正しい。適切な吸入指導は局所副作用対策にもなる。","id":"T106"},{"type":"tf","cat":"drug","cite":"p.11","q":"運動によって喘息症状が出やすい場合、SABAは運動の直後に使用する。","answer":false,"explain":"誤り。運動の10〜20分前に使用する。","id":"T107"},{"type":"tf","cat":"drug","cite":"p.12","q":"喘息症状が軽度で嗄声が激しい場合には、ICSを中断する。","answer":true,"explain":"正しい。重症喘息では必要最小量で継続することがある。","id":"T108"},{"type":"tf","cat":"technique","cite":"p.12","q":"pMDIの同調では、噴霧前に息を吐き切ってから正しい角度で口にくわえる。","answer":true,"explain":"正しい。","id":"T109"},{"type":"tf","cat":"technique","cite":"p.12","q":"pMDI吸入時に咳き込んだりむせたりする場合は、より勢いよく吸入するよう指導する。","answer":false,"explain":"誤り。ゆっくり吸入することの確認が重要である。","id":"T110"},{"type":"tf","cat":"liaison","cite":"p.12","q":"吸入指導報告書には、患者の意欲・態度についての評価を記載すると役に立つ。","answer":true,"explain":"正しい。理解度・不安・アドヒアランス状況なども有用。","id":"T111"},{"type":"tf","cat":"special","cite":"p.12","q":"妊娠中のICS、LABAやLAMA、これらの配合剤は、治療上の有益性が危険性を上回ると判断される場合にのみ投与する。","answer":true,"explain":"正しい。ただし母体のコントロールが保てるときは中断しないことが重要。","id":"T112"},{"type":"tf","cat":"special","cite":"p.13","q":"授乳婦では母乳栄養の有益性を考慮し、授乳の継続を検討する。","answer":true,"explain":"正しい。乳児の発育への悪影響は稀とされる。","id":"T113"},{"type":"tf","cat":"special","cite":"p.13","q":"高齢者では病識の乏しさや副作用への心配から、アドヒアランスが低下する場合がある。","answer":true,"explain":"正しい。処方内容や吸入手技の不正確な記憶も一因。","id":"T114"},{"type":"tf","cat":"teaching","cite":"p.13","q":"吸入アドヒアランスが低い場合は、まず患者を叱責して是正を促す。","answer":false,"explain":"誤り。理由を聞き出し、治療の必要性・ゴールを地道に説明していく。","id":"T115"},{"type":"tf","cat":"storage","cite":"p.13","q":"pMDI製剤のほとんどは開封後、使用期限まで使用できる。","answer":true,"explain":"正しい。ただしエアロスフィアは例外。","id":"T116"},{"type":"tf","cat":"storage","cite":"p.13","q":"開封後は基本的に用法・用量を守り、使い終わる日までを使用期限と考える。","answer":true,"explain":"正しい。開封後は湿度などの影響を受けうる。","id":"T117"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"ネブライザーは、スペーサーによるpMDI吸入の手技が不十分であったり不規則になる場合に考慮される。","answer":true,"explain":"正しい。全年齢層で使用できる。","id":"T118"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"ネブライザーのマスクは、顔から少し離して使用したほうが薬剤が広がり効率がよい。","answer":false,"explain":"誤り。口との距離が離れると吸入効率が低下する。マスクは口と鼻に密着させる（薬剤が目に入らないよう注意）。","id":"T119"},{"type":"tf","cat":"nebulizer","cite":"p.14","q":"メッシュ式ネブライザーはすべての薬剤に問題なく使用できる。","answer":false,"explain":"誤り。薬効成分がメッシュに詰まる可能性があり、使用できる薬剤を確認する。","id":"T120"},{"type":"written","cat":"technique","cite":"p.11","q":"ICSの吸入後にうがいを行う理由を説明しなさい。","model":"薬剤が口腔内や咽頭へ沈着するのを防ぎ、口腔カンジダ症や嗄声などの局所副作用を軽減するため。","keywords":[["口腔","咽頭"],["沈着"],["カンジダ","嗄声","局所副作用"]],"id":"W001"},{"type":"written","cat":"aid","cite":"p.11","q":"pMDIで同調が困難な症例に有効な吸入補助器具を1つ挙げ、その適応となる患者像を述べなさい。","model":"スペーサー。吸気の力が弱い乳幼児や高齢者、吸気のタイミングが合わない症例、口内炎や嗄声の副作用が強い症例などに有効。","keywords":[["スペーサー"],["乳幼児","高齢者","小児"],["同調","タイミング","吸気"]],"id":"W002"},{"type":"written","cat":"technique","cite":"p.7","q":"「ホー吸入」の手技のポイントを述べなさい。","model":"舌を下げ、ノドの奥を広げ、アゴと吸入器の後ろを少し上げて吸入器のベクトルを気管方向に向ける。舌への薬剤付着を防ぎ薬の通り道を広く保つことで気道到達量を増やす。","keywords":[["舌"],["ノド","のど","咽頭","奥"],["アゴ","あご","気管","ベクトル"]],"id":"W003"},{"type":"written","cat":"device","cite":"p.5","q":"SMART療法の吸入回数の上限と、上限を超えた場合の患者への説明を述べなさい。","model":"長期管理と発作治療を合わせて1日8吸入まで（一時的に1日合計12吸入まで増量可）。1日8吸入を超える場合は速やかに医療機関を受診するよう説明する。","keywords":[["8","八"],["12"],["受診","医療機関"]],"id":"W004"},{"type":"written","cat":"special","cite":"p.13","q":"高齢者で吸入アドヒアランスが低下しやすい理由を2つ挙げなさい。","model":"病識の乏しさ、処方内容や吸入手技の不正確な記憶、副作用を心配して治療を中断する、などから2つ。","keywords":[["病識"],["記憶","手技","処方内容"],["副作用","中断"]],"id":"W005"},{"type":"written","cat":"technique","cite":"p.7","q":"DPIとpMDIの「吸い方」の違いを述べなさい。","model":"DPIは勢いよく大きく吸入する（ブリーズヘラーは例外でゆっくり大きく吸入）。pMDIはゆっくり大きく吸入する。","keywords":[["勢い"],["ゆっくり"],["ブリーズヘラー"]],"id":"W006"},{"type":"written","cat":"liaison","cite":"p.10","q":"吸入薬指導加算を算定するための主な要件を述べなさい。","model":"喘息またはCOPD患者に同意を得たうえで、文書および練習用吸入器等を用いて指導し、保険医療機関に必要な情報を文書で情報提供すること。調剤薬局のみ算定可（院内薬局は不可）、30点。","keywords":[["同意"],["文書"],["練習用","練習器"],["調剤","30"]],"id":"W007"},{"type":"written","cat":"drug","cite":"p.12","q":"ICSで嗄声が出現した場合の対処法を述べなさい。","model":"声を出しながら吸入前後にうがいをして予防。出現時はICS減量あるいはデバイス変更（DPI→pMDI）を考慮。症状が軽度で嗄声が激しければICS中断。重症喘息では必要最小量で継続することもある。","keywords":[["うがい"],["減量","デバイス","変更"],["中断","最小","継続"]],"id":"W008"},{"type":"written","cat":"pediatric","cite":"p.8","q":"小児のデバイス選択でネブライザーよりpMDI＋スペーサーを第一選択とする理由を述べなさい。","model":"ネブライザーは全年齢で使えるが吸入に時間がかかり、集中できないと吸入効率が低下しアドヒアランスも低下しやすいため。","keywords":[["時間","効率"],["アドヒアランス","集中"],["pMDI","スペーサー"]],"id":"W009"},{"type":"written","cat":"liaison","cite":"p.12","q":"医師への吸入指導報告書に記載すると役立つ情報を3つ挙げなさい。","model":"吸入薬の種類・日付・指導回数・方法・対象者、指導前後の吸入手技の評価、改善点や課題・指導内容、患者の理解度やアドヒアランス状況、デバイス変更勧奨などのフィードバックから3つ。","keywords":[["種類","日付","回数"],["評価","手技"],["理解度","アドヒアランス"],["デバイス","変更","フィードバック"]],"id":"W010"},{"type":"written","cat":"technique","cite":"p.12","q":"pMDIの同調をうまく行うための説明のポイントを述べなさい。","model":"噴霧前に息を吐き切り、pMDIを正しい角度で口にくわえる。デバイスをしっかり持ち、キャニスターのボトムを押して噴霧すると同時に深く（5秒くらいかけてゆっくり）吸い込み、吸い込んだら数秒間息を止める。むせる場合はゆっくり吸入。難しければスペーサーを使用。","keywords":[["吐き切","吐く"],["同時","押す","噴霧"],["5","ゆっくり"],["息を止め","息止め"]],"id":"W011"},{"type":"written","cat":"drug","cite":"p.3","q":"LAMAが禁忌となる代表的な病態を2つ挙げなさい。","model":"閉塞隅角緑内障、前立腺肥大による排尿障害。","keywords":[["閉塞","緑内障"],["前立腺","排尿"]],"id":"W012"},{"type":"written","cat":"nebulizer","cite":"p.14","q":"ネブライザー吸入時に啼泣を避けるべき理由を述べなさい。","model":"啼泣すると吸気流速が速くなりすぎ、薬剤が口腔や咽頭部に沈着して吸入効率が低下するため。坐位・安静呼吸で行う。","keywords":[["流速","速"],["沈着","口腔","咽頭"],["効率"]],"id":"W013"},{"type":"written","cat":"teaching","cite":"p.13","q":"吸入アドヒアランスが低下している症例を見分ける手がかりを述べなさい。","model":"吸入器の残量カウンターにある程度の残量がある、必要な吸入薬の個数に対する実際の処方個数の比率が80%未満である、などが参考になる。長期管理薬の必要性を理解していない症例やポリファーマシー症例で低下しやすい。","keywords":[["残量","カウンター"],["80"],["ポリファーマシー","理解"]],"id":"W014"},{"type":"written","cat":"aid","cite":"p.11","q":"pMDIでスペーサーの使用を医師に進言すべき症例を2つ挙げなさい。","model":"吸気タイミングが合わない乳幼児・高齢者（特に認知症・視覚障害・手指が不自由）、口内炎や嗄声の副作用が強い症例、肋骨骨折の痛みで吸入が困難な症例などから2つ。","keywords":[["乳幼児","高齢者","認知症"],["嗄声","口内炎","副作用"],["同調","タイミング","肋骨"]],"id":"W015"},{"type":"written","cat":"drug","cite":"p.2","q":"ICSの作用と、患者への説明の仕方を述べなさい。","model":"気道の炎症（ボヤ）を抑えて、咳や息苦しさを改善させる薬である。症状がなくても定期的に吸入することが必要で、内服薬の約1/10の量で気道に直接投与するため副作用は最小限であると説明する。","keywords":[["炎症"],["定期","毎日","継続"],["1/10","十分の一","10分の1","少量"],["副作用"]],"id":"W016"},{"type":"written","cat":"drug","cite":"p.2","q":"喘息治療でLABAを単剤で使用してはならない理由と、併用すべき薬剤を述べなさい。","model":"LABAは気管支を広げるが気道の炎症そのものは抑えないため、単剤では炎症が残り危険である。必ず抗炎症薬であるICS（吸入ステロイド）と併用する。","keywords":[["気管支","拡張","広げ"],["炎症"],["ICS","吸入ステロイド","抗炎症"]],"id":"W017"},{"type":"written","cat":"drug","cite":"p.3","q":"LAMAの主な副作用を3つ挙げなさい。","model":"口渇、排尿困難、眼圧上昇。（ほかに口腔内の苦味など）","keywords":[["口渇","口が渇","口渴"],["排尿"],["眼圧"]],"id":"W018"},{"type":"written","cat":"drug","cite":"p.3","q":"LAMAが禁忌となる緑内障の型を挙げ、判断に迷う場合の対応を述べなさい。","model":"閉塞隅角緑内障には禁忌である（開放隅角緑内障には使用可能）。疑わしい場合には眼科医に確認・相談する。","keywords":[["閉塞"],["開放"],["眼科"]],"id":"W019"},{"type":"written","cat":"device","cite":"p.3","q":"pMDIの特徴と、適している症例・適さない症例への対応を述べなさい。","model":"pMDIは加圧噴霧式定量吸入器で、噴射と吸入のタイミング（同調）が理解できる症例に適している。同調困難例（小児、高齢者、寝たきりなど）でもスペーサーを用いれば吸入可能である。製剤によりアルコール臭が問題となる場合がある。","keywords":[["同調","タイミング"],["スペーサー"],["小児","高齢者","寝たきり"]],"id":"W020"},{"type":"written","cat":"device","cite":"p.3","q":"SMI（ソフトミスト吸入器）の特徴を3つ挙げなさい。","model":"噴霧時間が約1.5秒とゆっくりで同調しやすい、粒子が小さく末梢気道まで到達しやすい、無臭でアルコール過敏症にも使用できる、薬剤がなくなるとロックされ適切にデバイスを更新できる、などから3つ。","keywords":[["1.5","ゆっくり","同調"],["末梢","粒子"],["無臭","アルコール"],["ロック"]],"id":"W021"},{"type":"written","cat":"device","cite":"p.3","q":"DPIの特徴と、使用にあたって必要な吸気の条件を述べなさい。","model":"DPIはドライパウダー製剤定量吸入器で、同調を必要としない。ただし「そばをすすれる程度」の吸気流速が必要である。アルコール臭がないためアルコール過敏症にも使用できる。","keywords":[["同調"],["吸気流速","吸気","流速","そば"],["アルコール"]],"id":"W022"},{"type":"written","cat":"device","cite":"p.5","q":"ブリーズヘラー®の患者指導上のポイントを3つ挙げなさい。","model":"手をよく洗って乾かしてから操作する、吸入口が2.8cmと長くホー吸入がしやすい、吸入流速20L/分と遅くても吸入できるためゆっくり大きく吸う、吸入時にカラカラと音が鳴るので確認できる、吸入後に残薬がないか確認できる、カプセルは絶対に飲み込まない、などから3つ。","keywords":[["手","洗"],["ゆっくり","20","流速"],["カラカラ","音"],["残薬","残り"],["飲み込","内服"]],"id":"W023"},{"type":"written","cat":"device","cite":"p.5","q":"スイングヘラー®（メプチン®）の使用場面と、成人・小児の1日の上限吸入回数を述べなさい。","model":"喘息増悪（発作）時にのみ用いる。成人は1回に1〜2吸入、1日最大4回8吸入まで。小児は1回に1吸入、1日最大4回4吸入まで。","keywords":[["増悪","発作"],["8","八"],["4","四"]],"id":"W024"},{"type":"written","cat":"aid","cite":"p.5","q":"吸入デバイス選択の基本的な考え方を述べなさい。","model":"患者背景に合ったデバイスを選択する。DPIの練習器で勢いよく吸入できて音が鳴ればどのデバイスでも吸入可能である。pMDIの同調ができない場合はスペーサーの装着が望ましい。正しい操作ができない場合や効果が不十分な場合はデバイスの変更を検討する。","keywords":[["患者背景","背景","患者"],["練習器","音"],["スペーサー"],["変更"]],"id":"W025"},{"type":"written","cat":"aid","cite":"p.6","q":"ホイッスル型練習器の使い方を、DPI用とpMDI/SMI用に分けて述べなさい。","model":"DPI練習器は勢いよく大きく吸う。pMDI練習器・SMI練習器はゆっくり大きく吸い、5秒間音が鳴るのが望ましい。初回のデバイス処方時に音が出るか確認し、以後の吸入指導でも適宜使用する。","keywords":[["勢い"],["ゆっくり"],["5","五"]],"id":"W026"},{"type":"written","cat":"liaison","cite":"p.6","q":"喘息治療管理料2の算定対象と、算定にあたって必要な対応を述べなさい。","model":"6歳未満または65歳以上の患者でICSに吸入補助器具（スペーサー）を必要とする場合に、施設要件を満たせば初回に限り算定できる（第3回テキストでは400点）。スペーサーの使用方法などについて文書を用いて説明し、内容の要点を診療録に記載する。","keywords":[["6歳","六歳"],["65","六十五"],["初回"],["文書"],["診療録","カルテ"]],"id":"W027"},{"type":"written","cat":"technique","cite":"p.7","q":"吸入操作の共通事項を、吸入前から吸入後まで順を追って述べなさい。","model":"背筋を伸ばして十分に息を吐く（DPIは吸入口に息がかからないように吐く）。吸入口を適切に咥えて吸入する（pMDI・SMIはゆっくり大きく、DPIは勢いよく大きく）。口からデバイスを外して約5秒間息止めをする。ゆっくり吐く。うがいをする（口の中3回、ノドの奥3回ずつ）。","keywords":[["吐く","呼出"],["ゆっくり"],["勢い"],["5秒","5","息止め"],["うがい","含嗽"]],"id":"W028"},{"type":"written","cat":"technique","cite":"p.7","q":"pMDIとDPI・SMIで吸入口の咥え方が異なる点を述べなさい。","model":"pMDIは吸入口を歯で軽く咥えて口角に隙間を作り、その隙間から噴射と同時に空気も吸い込む。DPI・SMIは空気漏れがないように吸入口をしっかり咥えて口角が開かないようにする。","keywords":[["歯","隙間"],["口角"],["空気","漏れ","しっかり"]],"id":"W029"},{"type":"written","cat":"technique","cite":"p.7","q":"吸入後のうがいの具体的な方法と、うがいができない場合の代替法を述べなさい。","model":"うがいは口の中3回、ノドの奥3回ずつ行う。夜間のSMART療法時や乗り物の中などうがいが不可能な場合は、飲水して口腔内・咽頭部を洗い流す。食事の直前に吸入する、ガムを噛んで唾液分泌を促すなどの工夫も有効である。","keywords":[["3回","三回","3"],["ノド","のど","咽頭"],["飲水","水"]],"id":"W030"},{"type":"written","cat":"teaching","cite":"p.7","q":"初回吸入指導で伝えるべき副作用を、ICSとLABAそれぞれについて述べなさい。","model":"ICSは嗄声や口腔カンジダ症など、LABAは動悸、頭痛、振戦など。","keywords":[["嗄声","声がれ","させい"],["カンジダ"],["動悸"],["振戦","ふるえ","頭痛"]],"id":"W031"},{"type":"written","cat":"teaching","cite":"p.7","q":"初回吸入指導で「空うち」に関して説明・実施すべき事項を述べなさい。","model":"初回の空うちの回数は統一されていないため、なるべく薬剤師がセッティングをしてから患者に渡す。また、休薬してしまったときの空うちの回数もあらかじめ説明しておく。","keywords":[["統一","製剤","異な"],["薬剤師","セッティング","設定"],["休薬","中断"]],"id":"W032"},{"type":"written","cat":"teaching","cite":"p.7","q":"初回吸入指導でキーパーソンの立ち会いを求めるべき症例を挙げ、指導時の工夫を述べなさい。","model":"本人のみでは理解できない小児、高齢者、障害のある方などではキーパーソンに立ち会いを求める。パンフレットのみでは不十分であるため、吸入操作ビデオや実薬・練習器具を使って丁寧に説明する。","keywords":[["小児","高齢者","障害"],["キーパーソン","介護者","家族","保護者"],["ビデオ","動画","練習器","実薬"]],"id":"W033"},{"type":"written","cat":"teaching","cite":"p.7","q":"2回目以後の吸入指導で確認すべき事項を4つ挙げなさい。","model":"自己判断で中止や減量していないか、吸入回数を守れているか（患者さんに答えさせる）、SABAやSMART療法の使用回数、実薬・練習器具を用いた吸入操作の正確さ、吸入後のうがい・吸入口の掃除・スペーサーの洗浄、副作用出現の有無、などから4つ。","keywords":[["中止","減量","自己判断"],["回数"],["SABA","SMART"],["うがい","掃除","洗浄"],["副作用"]],"id":"W034"},{"type":"written","cat":"teaching","cite":"p.8","q":"吸入指導後の再確認について、その頻度と行うべきタイミングを述べなさい。","model":"初回導入時のみでなく、正しい吸入操作を確認できるまでは毎回チェックすることが望ましい。喘息増悪（発作）時にも適宜、吸入操作の再確認を行う。正しい操作ができない場合や効果が不十分な場合はデバイスの変更を検討する。","keywords":[["毎回"],["増悪","発作"],["デバイス","変更"]],"id":"W035"},{"type":"written","cat":"pediatric","cite":"p.8","q":"小児で乳幼児と学童とで第一選択のデバイスが異なる理由を、ネブライザーの短所を含めて述べなさい。","model":"ネブライザーは全年齢で使用できるが、吸入に時間がかかるため集中できないと吸入効率が低下しアドヒアランスも低下しやすい。そのため乳幼児ではpMDIとスペーサーの組み合わせを、学童以降はこれに加えてDPIを第一選択とする。","keywords":[["時間","効率","集中"],["pMDI","スペーサー"],["DPI"]],"id":"W036"},{"type":"written","cat":"pediatric","cite":"p.8","q":"乳児・幼児・学童のそれぞれで、吸入を嫌がる場合の対応を述べなさい。","model":"乳児はゲームやおもちゃを使って注意をそらす。幼児は敵をやっつけるなどのストーリーやご褒美システムを利用する。学童は吸入の意義や必要性を理解させ、友達との共有を促す。","keywords":[["おもちゃ","ゲーム","そらす"],["ストーリー","ご褒美","ごほうび"],["意義","必要性","理解"]],"id":"W037"},{"type":"written","cat":"pediatric","cite":"p.9","q":"小児の吸入指導におけるコツを3つ挙げなさい。","model":"吸入のタイミングをルーチン化して習慣づける、デバイスにステッカーを貼るなどカスタマイズする、練習用デバイスで正しい吸入方法を身に付ける、吸入指導ビデオを自宅でも活用する、家族や友達のサポートを得る、から3つ。","keywords":[["ルーチン","習慣","決まった時間"],["ステッカー","シール","カスタマイズ"],["練習","ビデオ","動画"],["家族","友達"]],"id":"W038"},{"type":"written","cat":"pediatric","cite":"p.8","q":"小児の吸入指導で、乳児・幼児・学童それぞれに必要な心理的サポートを述べなさい。","model":"乳児は保護者がリラックスした雰囲気を作り出すことが重要。幼児は吸入を楽しむ方法を見つけることが大切。学童は吸入の意義を理解することで自己管理能力の向上が期待される。","keywords":[["リラックス","雰囲気","保護者"],["楽し"],["意義","自己管理","理解"]],"id":"W039"},{"type":"written","cat":"liaison","cite":"p.10","q":"医師が薬剤師に吸入指導を依頼すべきタイミングと、その際に発行する文書を述べなさい。","model":"吸入薬の初回処方時はもちろん、喘息コントロールが悪化した場合や吸入手技不良が判明した時にも依頼することが望ましい。その際には吸入指導依頼書を発行する。","keywords":[["初回"],["悪化","コントロール","手技不良","手技"],["依頼書","依頼"]],"id":"W040"},{"type":"written","cat":"liaison","cite":"p.10","q":"吸入薬指導加算について、点数・算定頻度・算定できる薬局の種別を述べなさい。","model":"30点を所定点数に加算でき、6か月に1回のみ算定できる。算定できるのは調剤薬局のみで、院内薬局では算定できない。","keywords":[["30","三十"],["6","六"],["調剤","院内"]],"id":"W041"},{"type":"written","cat":"liaison","cite":"p.10","q":"医師が吸入指導報告書を確認したうえで検討すべき対応を述べなさい。","model":"繰り返しの指導にもかかわらず改善されない場合は、デバイスの変更や、pMDIの場合はスペーサーの使用などを検討する。","keywords":[["デバイス","変更"],["スペーサー"],["改善","繰り返し"]],"id":"W042"},{"type":"written","cat":"teaching","cite":"p.10","q":"吸入指導の最適な再指導タイミングを、その根拠とともに述べなさい。","model":"初回の吸入指導後6か月程度で吸入手技が自己流になるため、再指導が必要となるのは喘息増悪（発作）時や口内炎などの副作用出現時、そのタイミングは初回吸入指導から3〜6か月後である。一般に3回以上の指導で効果が上がり手技のエラーが減少する。","keywords":[["6か月","6ヶ月","6","自己流"],["3","三"],["増悪","発作","副作用"]],"id":"W043"},{"type":"written","cat":"special","cite":"p.10","q":"認知症のある高齢者への吸入再指導で配慮すべき点を述べなさい。","model":"再指導は必ず介護者と一緒に行う。また1日1回の吸入に変更して介護者の負担を減らす。","keywords":[["介護者","家族"],["1日1回","1回","一回"],["負担"]],"id":"W044"},{"type":"written","cat":"drug","cite":"p.11","q":"ICSにLABAを追加して副作用が出る場合、LAMAで代用できるか、根拠とともに述べなさい。","model":"治療ステップ2-3で低〜中用量ICSへの上乗せ効果について、LAMAはLABAと効果は同等であるため代用できる。ただしLAMAは閉塞隅角緑内障と前立腺肥大による排尿障害では禁忌である。","keywords":[["同等"],["ICS","上乗せ","ステップ"],["緑内障","前立腺","禁忌"]],"id":"W045"},{"type":"written","cat":"drug","cite":"p.11","q":"LAMA使用時に心がけるべき吸入手技上の注意点と、全身性副作用についての考え方を述べなさい。","model":"局所副作用として口渇や苦味が問題となるため、薬剤が口腔内になるべく付着しないような吸入手技を心がける。LAMAは体内への吸収率が低く、常用量であれば全身性の副作用はほとんど問題にならない。","keywords":[["口渇","苦味"],["口腔","付着"],["吸収率","低","全身"]],"id":"W046"},{"type":"written","cat":"technique","cite":"p.11","q":"ICSやLAMAの局所副作用が強い場合の工夫を3つ挙げなさい。","model":"吸入前後に十分な時間をかけてうがいをする、吸入のあとに食事をする、食事の直前に吸入する、普段からガムを噛んで唾液分泌を促す、ゆっくり深く長く吸う手技やホー吸入を行う、から3つ。","keywords":[["うがい"],["食事"],["ガム","唾液"],["ホー","ゆっくり"]],"id":"W047"},{"type":"written","cat":"drug","cite":"p.11","q":"SABAを使用すべきタイミングを2つ挙げ、代表的な薬剤名を1つ示しなさい。","model":"急性の喘息症状が出現した場合や慢性の喘息症状が悪化した場合。また運動によって喘息症状が出やすい場合は運動の10〜20分前に使用する。代表薬はサルブタモール（サルタノールインヘラー®）またはプロカテロール（メプチンエアー®）。","keywords":[["急性","出現","悪化"],["運動","10","20"],["サルブタモール","サルタノール","プロカテロール","メプチン"]],"id":"W048"},{"type":"written","cat":"drug","cite":"p.11","q":"SABAを使用しても症状が改善しない場合の患者への説明事項を述べなさい。","model":"SABAを使用しても症状が悪化する場合や、苦しくて横になれないなどの激しい症状がある場合は、医療機関の受診を勧めるか、アクションプラン（どのような状態になった時にどう自己対処するかを示すプラン）に従って経口ステロイド薬を服用するように説明する。","keywords":[["受診","医療機関"],["アクションプラン","プラン"],["経口","ステロイド"]],"id":"W049"},{"type":"written","cat":"special","cite":"p.12","q":"妊娠中の吸入治療の基本方針を述べなさい。","model":"ICS、LABAやLAMA、これらの配合剤は治療上の有益性が危険性を上回ると判断される場合にのみ投与する。ただし吸入喘息薬の継続が母体の喘息コントロールを保ち胎児の発育が保てると判断されるときには、治療を中断しないことが重要である。ブデソニドは旧FDA薬剤胎児危険度分類でカテゴリーBとされ、現在の吸入喘息薬は配合薬を含めてブデソニドに準じるとされている。","keywords":[["有益性","危険性"],["中断","継続"],["ブデソニド","カテゴリーB","B"]],"id":"W050"},{"type":"written","cat":"special","cite":"p.12","q":"授乳婦の吸入治療の基本方針を述べなさい。","model":"ICS、LABAやLAMA、これらの配合剤は授乳婦の治療上の有益性を考慮し継続する。吸入喘息治療薬は乳汁中に移行することが知られているが、乳児の発育への悪影響は稀とされている。母乳栄養の有益性を考慮し、授乳の継続を検討する。","keywords":[["有益性","継続"],["乳汁","母乳","移行"],["稀","まれ","悪影響"]],"id":"W051"},{"type":"written","cat":"special","cite":"p.13","q":"高齢者で吸入アドヒアランスが低下しやすい理由を挙げ、対応を述べなさい。","model":"病識の乏しさ、処方内容や吸入手技の不正確な記憶、副作用を心配して治療を中断するなどが理由である。日常の喘息コントロールが不良であればアドヒアランスを確認し、吸入手技不良ならば再指導する。","keywords":[["病識"],["記憶","手技","処方内容"],["副作用","中断"],["再指導","確認"]],"id":"W052"},{"type":"written","cat":"special","cite":"p.13","q":"高齢者でDPI練習器の吸気量が低下している場合の、デバイス選択の流れを述べなさい。","model":"DPI練習器で吸気量が低下している場合はpMDIを選択する。pMDI練習器でも吸気時に音が鳴らなければ、スペーサーの装着もしくはネブライザー吸入が考慮される。","keywords":[["pMDI"],["音"],["スペーサー","ネブライザー"]],"id":"W053"},{"type":"written","cat":"special","cite":"p.13","q":"高齢者について、手指筋力低下・同調困難・認知機能低下のそれぞれに対する対応を述べなさい。","model":"手指筋力が弱くpMDIのキャニスターが押しづらい場合は付属の吸入補助具を装着する。噴霧と吸気の同調が困難な場合はスペーサーを併用するかDPIを選択する。認知機能低下例では介護者によるpMDIの吸入補助（スペーサー併用も考慮）が有用である。","keywords":[["補助具","吸入補助具"],["スペーサー","DPI"],["介護者"]],"id":"W054"},{"type":"written","cat":"teaching","cite":"p.13","q":"吸入アドヒアランス低下例の見分け方と、その対応を述べなさい。","model":"使用中の吸入器の残量カウンターにある程度の残量があること、必要な吸入薬の個数に対する実際に処方された個数の比率が80％未満であることなどが参考になる。低い場合はその理由を聞き出し、治療の必要性・治療のゴールなどを地道に説明する。1日2回製剤より1日1回吸入製剤への変更が効果的な場合がある。","keywords":[["残量","カウンター"],["80","８０"],["理由","説明","ゴール"],["1回","1日1回"]],"id":"W055"},{"type":"written","cat":"storage","cite":"p.13","q":"吸入薬の保管方法と、使用期限の基本的な考え方を述べなさい。","model":"未開封・開封後いずれも室温保存である。未開封の有効期間は2年で、使用期限は吸入器本体と個装箱に表示されている。開封すると大気中や呼気中の湿度などの影響を受ける可能性があるので、基本的には用法・用量を守り、使い終わる日までを使用期限と考える。","keywords":[["室温","常温"],["2年","2","二年"],["本体","個装箱"],["湿度","使い終わる"]],"id":"W056"},{"type":"written","cat":"storage","cite":"p.13","q":"エアロスフィア（ビレーズトリ／ビベスピ）、ディスカス®、エリプタ®の開封後の使用期限を述べなさい。","model":"エアロスフィアは56吸入製剤は開封後6週間、120吸入製剤は3か月経過後に薬剤が残っていても破棄する。ディスカス®は開封後も使用期限まで使用可（ただしフルタイド®は12か月以内）。エリプタ®は開封後6週間以内の使用が推奨されている。","keywords":[["6週間","6"],["3か月","3ヶ月","3"],["使用期限","12"],["エリプタ","6週"]],"id":"W057"},{"type":"written","cat":"special","cite":"p.13","q":"COPD患者の吸入指導で特に気をつける点を3つ挙げなさい。","model":"COPDの肺は器質的に肺胞・気管支が傷害されているので吸気流速が不十分な場合があり、デバイス練習器を吸ったときに音が出るか必ず確認する。自分のペースでゆっくり息を吐くように指導する。息こらえは5秒間が望ましいが苦しいようなら可能な限りでよい。2回目の吸入がある場合には呼吸を整えてから行う。","keywords":[["練習器","音","吸気流速"],["ゆっくり","吐く"],["5秒","息こらえ","息止め"],["呼吸を整え","2回目"]],"id":"W058"},{"type":"written","cat":"nebulizer","cite":"p.14","q":"ネブライザー吸入を坐位・安静呼吸で行う理由を述べなさい。","model":"啼泣すると吸気流速が速くなりすぎるため、薬剤が口腔や咽頭部に沈着して吸入効率が低下するため。坐位で安静呼吸の状態で吸入する。","keywords":[["啼泣","泣く"],["流速","速"],["沈着","効率"]],"id":"W059"},{"type":"written","cat":"nebulizer","cite":"p.14","q":"ネブライザーのマウスピースとマスクの使い分けと、使用上の注意を述べなさい。","model":"マウスピースを介して呼吸ができない場合にマスクを用いる。いずれも口との距離が離れると吸入効率が低下するため、マウスピースはしっかり口にくわえて口呼吸をし、マスクは口と鼻に密着させる。マスクでは薬剤が目に入らないように注意する。口呼吸が困難で鼻呼吸になる場合はノーズクリップを用いる。","keywords":[["マウスピース","呼吸できない"],["密着","距離","離れる"],["目","眼"],["ノーズクリップ","鼻"]],"id":"W060"}]}</script>
+<script>
+(function(){
+"use strict";
+
+var POOL = JSON.parse(document.getElementById('pooldata').textContent);
+var META = POOL.meta;
+var CATS = META.categories;
+var PER  = META.perExam;          // {total:50, fill:20, tf:20, written:10}
+var PT   = META.pointsPerQuestion; // 2
+var COOKIE_KEY = 'inhaler_exam_v2';
+
+// ---------------- 保存（Cookie優先／不可ならlocalStorage） ----------------
+var Store = {
+  _cookieOK: null,
+  writeCookie: function(v){
+    try{
+      document.cookie = COOKIE_KEY+'='+encodeURIComponent(v)+'; max-age=63072000; path=/; SameSite=Lax';
+      return this.readCookie() !== null;
+    }catch(e){ return false; }
+  },
+  readCookie: function(){
+    try{
+      var m = document.cookie.match(new RegExp('(?:^|; )'+COOKIE_KEY+'=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }catch(e){ return null; }
+  },
+  save: function(obj){
+    var s = JSON.stringify(obj);
+    // Cookieの容量（約4KB）に収まるまで古い履歴・苦手問題から間引く
+    var guard = 0;
+    while(encodeURIComponent(s).length > 3800 && guard++ < 200){
+      if(obj.w && obj.w.length > 10){ obj.w = obj.w.slice(-Math.floor(obj.w.length*0.8)); }
+      else if(obj.h && obj.h.length > 3){ obj.h = obj.h.slice(-(obj.h.length-1)); }
+      else break;
+      s = JSON.stringify(obj);
+    }
+    this._cookieOK = this.writeCookie(s);
+    try{
+      if(this._cookieOK) localStorage.removeItem(COOKIE_KEY);
+      else localStorage.setItem(COOKIE_KEY, s);
+    }catch(e){}
+  },
+  load: function(){
+    var s = this.readCookie();
+    if(s === null){ try{ s = localStorage.getItem(COOKIE_KEY); }catch(e){ s = null; } }
+    if(!s) return null;
+    try{ var o = JSON.parse(s); return (o && o.v === 2) ? o : null; }catch(e){ return null; }
+  },
+  clear: function(){
+    try{ document.cookie = COOKIE_KEY+'=; max-age=0; path=/; SameSite=Lax'; }catch(e){}
+    try{ localStorage.removeItem(COOKIE_KEY); }catch(e){}
+  }
+};
+
+function blankStats(){
+  return { v:2, n:0, done:0, h:[], c:{}, t:{fill:[0,0], tf:[0,0], written:[0,0]}, w:[] };
+}
+var stats = Store.load() || blankStats();
+
+// ---------------- ユーティリティ ----------------
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function show(id){
+  ['start','exam','result'].forEach(function(s){ $(s).classList.add('hidden'); });
+  $(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+// 表記ゆれの吸収：全角英数→半角、記号統一、空白・句読点の除去、小文字化
+function norm(s){
+  return String(s == null ? '' : s)
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+    .replace(/[／∕]/g,'/').replace(/[〜～]/g,'~').replace(/[－―‐−ー]/g,'-')
+    .replace(/[（）]/g,'').replace(/[。、．，,\.]/g,'')
+    .replace(/\s|　/g,'')
+    .toLowerCase();
+}
+function fmtTime(sec){
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + '分' + (s<10?'0':'') + s + '秒';
+}
+function pct(a,b){ return b>0 ? Math.round(a/b*100) : 0; }
+
+// ---------------- 出題（プールからランダム抽出） ----------------
+function pickExam(preferWeak){
+  var byType = { fill:[], tf:[], written:[] };
+  POOL.questions.forEach(function(q){ byType[q.type].push(q); });
+
+  var weakSet = {};
+  if(preferWeak){ (stats.w||[]).forEach(function(id){ weakSet[id] = true; }); }
+
+  function take(list, n, splitTF){
+    var picked = [];
+    if(preferWeak){
+      var weak = shuffle(list.filter(function(q){ return weakSet[q.id]; }));
+      picked = weak.slice(0, Math.min(n, Math.ceil(n*0.4)));  // 最大4割まで苦手問題
+    }
+    var ids = {}; picked.forEach(function(q){ ids[q.id]=true; });
+    var rest = list.filter(function(q){ return !ids[q.id]; });
+    if(splitTF){
+      // 〇と✕がほぼ同数になるように抽出（当て推量で当たらないようにするため）
+      var need = n - picked.length;
+      var nT = Math.ceil(need/2), nF = need - nT;
+      var pT = shuffle(rest.filter(function(q){ return q.answer === true; })).slice(0,nT);
+      var pF = shuffle(rest.filter(function(q){ return q.answer === false; })).slice(0,nF);
+      picked = picked.concat(pT, pF);
+      if(picked.length < n){
+        var used={}; picked.forEach(function(q){used[q.id]=true;});
+        picked = picked.concat(shuffle(rest.filter(function(q){return !used[q.id];})).slice(0, n-picked.length));
+      }
+    }else{
+      picked = picked.concat(shuffle(rest).slice(0, n - picked.length));
+    }
+    return shuffle(picked);
+  }
+  // 形式ごとにまとめて出題する（穴埋め → マルバツ → 記述）
+  return take(byType.fill, PER.fill, false)
+    .concat(take(byType.tf, PER.tf, true))
+    .concat(take(byType.written, PER.written, false));
+}
+
+// ---------------- 採点 ----------------
+function gradeFill(q, val){
+  var v = norm(val);
+  if(!v) return 0;
+  var list = (q.accept && q.accept.length ? q.accept : [q.answer]);
+  for(var i=0;i<list.length;i++){
+    var a = norm(list[i]);
+    if(a && (v === a || v.indexOf(a) >= 0)) return PT;
+  }
+  return 0;
+}
+function gradeWritten(q, val){
+  var v = norm(val);
+  if(v.length < 4) return 0;
+  var groups = q.keywords || [];
+  if(!groups.length) return 0;
+  var hit = 0;
+  groups.forEach(function(g){
+    for(var i=0;i<g.length;i++){ if(v.indexOf(norm(g[i])) >= 0){ hit++; return; } }
+  });
+  var r = hit / groups.length;
+  if(r >= 0.7) return PT;
+  if(r >= 0.4) return 1;
+  return 0;
+}
+function gradeOne(q, ans){
+  if(q.type === 'fill')    return gradeFill(q, ans);
+  if(q.type === 'tf')      return (ans === true || ans === false) ? (ans === q.answer ? PT : 0) : 0;
+  return gradeWritten(q, ans);
+}
+
+// ---------------- 試験の状態 ----------------
+var Q = [], answers = [], idx = 0, tStart = 0, timerH = null, useTimer = true;
+var lastResult = null;
+
+function startExam(){
+  Q = pickExam($('optWeak').checked);
+  answers = Q.map(function(){ return null; });
+  idx = 0;
+  useTimer = $('optTimer').checked;
+  $('timer').style.display = useTimer ? '' : 'none';
+  tStart = Date.now();
+  if(timerH) clearInterval(timerH);
+  if(useTimer){
+    timerH = setInterval(function(){
+      $('timer').textContent = '経過 ' + fmtTime(Math.floor((Date.now()-tStart)/1000));
+    }, 1000);
+    $('timer').textContent = '経過 0分00秒';
+  }
+  buildNavmap();
+  renderQ();
+  show('exam');
+}
+
+function buildNavmap(){
+  var h = '';
+  for(var i=0;i<Q.length;i++){ h += '<button data-i="'+i+'">'+(i+1)+'</button>'; }
+  $('navmap').innerHTML = h;
+  Array.prototype.forEach.call($('navmap').children, function(b){
+    b.addEventListener('click', function(){ saveCurrent(); idx = +b.getAttribute('data-i'); renderQ(); });
+  });
+}
+function refreshNavmap(){
+  Array.prototype.forEach.call($('navmap').children, function(b, i){
+    b.className = (answers[i] !== null && answers[i] !== '' ? 'done' : '') + (i === idx ? ' cur' : '');
+  });
+}
+
+var TYPE_LABEL = { fill:'穴埋め', tf:'マルバツ', written:'記述式' };
+function renderQ(){
+  var q = Q[idx], a = answers[idx];
+  $('qNo').textContent = idx+1;
+  $('pbar').style.width = ((idx+1)/Q.length*100) + '%';
+  $('qType').textContent = TYPE_LABEL[q.type];
+  $('qType').className = 'pill' + (q.type === 'written' ? ' g' : '');
+  $('qCat').textContent = CATS[q.cat] || '';
+  $('qText').innerHTML = esc(q.q).replace(/【　】/g, '<u style="text-underline-offset:4px">　　　　</u>');
+
+  var h = '';
+  if(q.type === 'fill'){
+    h = '<input type="text" id="ansInput" autocomplete="off" placeholder="【　】に入る語句を入力"'
+      + ' value="'+esc(a == null ? '' : a)+'">'
+      + '<p class="tiny" style="margin:8px 0 0">漢字・かな・全角半角の違いは自動で吸収されます</p>';
+  }else if(q.type === 'tf'){
+    h = '<label class="opt"><input type="radio" name="tf" value="1"'+(a === true ? ' checked':'')+'><span><b>〇（正しい）</b></span></label>'
+      + '<label class="opt"><input type="radio" name="tf" value="0"'+(a === false ? ' checked':'')+'><span><b>✕（誤り）</b></span></label>';
+  }else{
+    h = '<textarea id="ansInput" placeholder="要点を箇条書きでも構いません">'+esc(a == null ? '' : a)+'</textarea>'
+      + '<p class="tiny" style="margin:8px 0 0">キーワードで仮採点し、結果画面で模範解答と見比べて自己修正できます</p>';
+  }
+  $('qBody').innerHTML = h;
+
+  if(q.type === 'tf'){
+    Array.prototype.forEach.call(document.getElementsByName('tf'), function(r){
+      r.addEventListener('change', function(){ answers[idx] = (r.value === '1'); refreshNavmap(); });
+    });
+  }else{
+    var el = $('ansInput');
+    el.addEventListener('input', function(){ answers[idx] = el.value; refreshNavmap(); });
+    if(q.type === 'fill'){
+      el.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); goNext(); } });
+    }
+  }
+  $('prevBtn').disabled = (idx === 0);
+  $('nextBtn').disabled = (idx === Q.length-1);
+  refreshNavmap();
+}
+function saveCurrent(){
+  var el = $('ansInput');
+  if(el) answers[idx] = el.value;
+}
+function goNext(){ saveCurrent(); if(idx < Q.length-1){ idx++; renderQ(); window.scrollTo(0,0); } }
+function goPrev(){ saveCurrent(); if(idx > 0){ idx--; renderQ(); window.scrollTo(0,0); } }
+
+// ---------------- 採点して結果へ ----------------
+function finish(){
+  saveCurrent();
+  var answered = answers.filter(function(a){ return a !== null && a !== ''; }).length;
+  if(answered < Q.length){
+    if(!confirm('未回答が ' + (Q.length-answered) + ' 問あります。\nこのまま採点しますか？（未回答は0点として計算されます）')) return;
+  }
+  if(timerH){ clearInterval(timerH); timerH = null; }
+
+  var elapsed = Math.floor((Date.now()-tStart)/1000);
+  var scores = Q.map(function(q,i){ return gradeOne(q, answers[i]); });
+  lastResult = { scores:scores, elapsed:elapsed, answered:answered, recorded:false };
+  renderResult();
+  recordStats();
+  show('result');
+}
+
+function typeTotals(){
+  var t = { fill:[0,0], tf:[0,0], written:[0,0] };
+  Q.forEach(function(q,i){ t[q.type][0] += lastResult.scores[i]; t[q.type][1] += PT; });
+  return t;
+}
+function renderResult(){
+  var total = lastResult.scores.reduce(function(a,b){ return a+b; }, 0);
+  var t = typeTotals();
+  $('scoreN').textContent = total;
+  var pass = total >= META.passLine;
+  $('verdict').textContent = pass ? '合格ライン（'+META.passLine+'点）に到達しています'
+                                  : '合格ラインは'+META.passLine+'点です（あと'+(META.passLine-total)+'点）';
+  $('verdict').className = 'verdict ' + (pass ? 'pass' : 'fail');
+  $('partialNote').innerHTML = (lastResult.answered < Q.length)
+    ? '<div class="notice" style="border-left-color:var(--ng)">途中終了：'+lastResult.answered+' / '+Q.length
+      +' 問に回答しました。未回答の'+(Q.length-lastResult.answered)+'問は0点として計算しています（平均点の集計からは除外されます）。</div>'
+    : '';
+  $('sFill').textContent = t.fill[0] + ' / ' + t.fill[1] + '点';
+  $('sTf').textContent   = t.tf[0]   + ' / ' + t.tf[1]   + '点';
+  $('sWr').textContent   = t.written[0] + ' / ' + t.written[1] + '点';
+  $('sTime').textContent = fmtTime(lastResult.elapsed);
+
+  // 今回の分野別
+  var c = {};
+  Q.forEach(function(q,i){
+    if(!c[q.cat]) c[q.cat] = [0,0];
+    c[q.cat][0] += lastResult.scores[i]; c[q.cat][1] += PT;
+  });
+  var keys = Object.keys(c).sort(function(a,b){ return pct(c[a][0],c[a][1]) - pct(c[b][0],c[b][1]); });
+  $('catBody').innerHTML = keys.map(function(k){
+    var p = pct(c[k][0], c[k][1]);
+    return '<div class="cat-row"><span class="nm">'+esc(CATS[k]||k)+'</span>'
+      + '<span class="track"><i class="fill" style="width:'+p+'%;background:'+(p>=80?'var(--ok)':p>=50?'var(--brand)':'var(--ng)')+'"></i></span>'
+      + '<span class="pct">'+p+'%<span class="tiny"> '+c[k][0]+'/'+c[k][1]+'点</span></span></div>';
+  }).join('');
+  $('resFoot').innerHTML = '出典：'+esc(META.source);
+}
+
+// ---------------- 記録（Cookie） ----------------
+function recordStats(){
+  var total = lastResult.scores.reduce(function(a,b){ return a+b; }, 0);
+  var complete = (lastResult.answered === Q.length);
+  var d = new Date();
+  var stamp = (d.getFullYear()%100)*10000 + (d.getMonth()+1)*100 + d.getDate();
+
+  if(lastResult.recorded){
+    // 自己採点で点数を修正した場合は、直前の記録を上書きする
+    if(stats.h.length) stats.h[stats.h.length-1][1] = total;
+  }else{
+    stats.n += 1;
+    if(complete) stats.done += 1;
+    stats.h.push([stamp, total, complete ? 1 : 0]);
+    if(stats.h.length > 30) stats.h = stats.h.slice(-30);
+    lastResult.recorded = true;
+  }
+
+  // 分野別・形式別は毎回作り直す（自己修正を反映するため差分を取り直す）
+  if(!lastResult.applied){
+    Q.forEach(function(q,i){
+      if(!stats.c[q.cat]) stats.c[q.cat] = [0,0];
+      stats.c[q.cat][1] += PT;
+      stats.t[q.type][1] += PT;
+    });
+    lastResult.applied = Q.map(function(){ return 0; });
+  }
+  Q.forEach(function(q,i){
+    var diff = lastResult.scores[i] - lastResult.applied[i];
+    if(diff !== 0){
+      stats.c[q.cat][0] += diff;
+      stats.t[q.type][0] += diff;
+      lastResult.applied[i] = lastResult.scores[i];
+    }
+  });
+
+  // 落とした問題を記録（次回の優先出題用）
+  var w = (stats.w || []).slice();
+  Q.forEach(function(q,i){
+    var wrong = lastResult.scores[i] < PT;
+    var at = w.indexOf(q.id);
+    if(wrong){ if(at < 0) w.push(q.id); }
+    else if(at >= 0){ w.splice(at,1); }
+  });
+  stats.w = w.slice(-80);
+
+  Store.save(stats);
+  renderStats();
+}
+
+function renderStats(){
+  var body = $('statsBody');
+  if(!stats.n){
+    body.innerHTML = '<p class="muted" style="margin:0">まだ受験記録がありません。1回目の結果からここに表示されます。</p>'
+      + '<p class="tiny" style="margin:10px 0 0">記録はこのブラウザのCookieに保存されます（他の人には共有されません）。'
+      + 'Cookieが使えない場合は自動的にブラウザ内の保存領域を使います。</p>';
+    return;
+  }
+  var comp = stats.h.filter(function(r){ return r[2] === 1; });
+  var scores = comp.map(function(r){ return r[1]; });
+  var avg = scores.length ? Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length) : 0;
+  var best = scores.length ? Math.max.apply(null, scores) : 0;
+  var passN = scores.filter(function(s){ return s >= META.passLine; }).length;
+
+  var h = '<div class="stat-grid">'
+    + '<div class="stat"><b>'+stats.n+'</b><span>受験回数</span></div>'
+    + '<div class="stat"><b>'+(scores.length ? avg : '—')+'</b><span>平均点</span></div>'
+    + '<div class="stat"><b>'+(scores.length ? best : '—')+'</b><span>最高点</span></div>'
+    + '<div class="stat"><b>'+passN+'</b><span>80点以上</span></div>'
+    + '</div>';
+  if(scores.length > 1){
+    var mx = Math.max(100, best);
+    h += '<div class="tiny" style="margin-top:14px">得点の推移（完走した回のみ・古い順）</div>'
+      + '<div class="spark">' + scores.slice(-24).map(function(s){
+          return '<i style="height:'+Math.max(4, s/mx*100)+'%" title="'+s+'点"></i>'; }).join('') + '</div>';
+  }
+  var keys = Object.keys(stats.c).filter(function(k){ return stats.c[k][1] > 0; })
+    .sort(function(a,b){ return pct(stats.c[a][0],stats.c[a][1]) - pct(stats.c[b][0],stats.c[b][1]); });
+  if(keys.length){
+    h += '<div class="tiny" style="margin:18px 0 6px">分野別の得点率（低い順＝弱点）</div>';
+    h += keys.map(function(k){
+      var p = pct(stats.c[k][0], stats.c[k][1]);
+      return '<div class="cat-row"><span class="nm">'+esc(CATS[k]||k)+'</span>'
+        + '<span class="track"><i class="fill" style="width:'+p+'%;background:'+(p>=80?'var(--ok)':p>=50?'var(--brand)':'var(--ng)')+'"></i></span>'
+        + '<span class="pct">'+p+'%</span></div>';
+    }).join('');
+  }
+  var tl = {fill:'穴埋め', tf:'マルバツ', written:'記述式'};
+  h += '<div class="tiny" style="margin:18px 0 6px">形式別の得点率</div>';
+  h += ['fill','tf','written'].map(function(k){
+    var v = stats.t[k], p = pct(v[0], v[1]);
+    return '<div class="cat-row"><span class="nm">'+tl[k]+'</span>'
+      + '<span class="track"><i class="fill" style="width:'+p+'%"></i></span>'
+      + '<span class="pct">'+p+'%</span></div>';
+  }).join('');
+  if(stats.w && stats.w.length){
+    h += '<p class="tiny" style="margin:16px 0 0">まだ正解できていない問題：<b>'+stats.w.length+'</b>問'
+      + '（開始画面の「間違えた問題を優先して出題する」で復習できます）</p>';
+  }
+  h += '<p class="tiny" style="margin:10px 0 0">記録はこのブラウザにのみ保存され、他の受験者や管理者には共有されません。</p>';
+  body.innerHTML = h;
+}
+
+// ---------------- 解答・解説 ----------------
+function renderReview(){
+  var h = '';
+  Q.forEach(function(q,i){
+    var sc = lastResult.scores[i], a = answers[i];
+    var cls = sc === PT ? 'c' : (sc > 0 ? 'p' : 'x');
+    var mark = sc === PT ? '正解' : (sc > 0 ? '部分点' : '不正解');
+    h += '<div class="rev '+cls+'">'
+      + '<div class="qn">第'+(i+1)+'問・'+TYPE_LABEL[q.type]+'／'+esc(CATS[q.cat]||'')+'　'
+      + '<b>'+mark+' '+sc+'点</b>　<span style="opacity:.7">テキスト '+esc(q.cite)+'</span></div>'
+      + '<div class="qq">'+esc(q.q)+'</div>';
+    if(q.type === 'fill'){
+      h += '<div class="ln"><span class="k">あなたの答え</span>'+(a ? esc(a) : '（未回答）')+'</div>'
+        + '<div class="ln"><span class="k">正解</span><b>'+esc(q.answer)+'</b></div>';
+    }else if(q.type === 'tf'){
+      h += '<div class="ln"><span class="k">あなたの答え</span>'+(a === true ? '〇' : a === false ? '✕' : '（未回答）')+'</div>'
+        + '<div class="ln"><span class="k">正解</span><b>'+(q.answer ? '〇' : '✕')+'</b></div>';
+    }else{
+      h += '<div class="ln"><span class="k">あなたの答え</span><br>'+(a ? esc(a) : '（未回答）')+'</div>'
+        + '<div class="ln" style="margin-top:8px"><span class="k">模範解答</span><br><b>'+esc(q.model)+'</b></div>'
+        + '<div class="selfscore">自己採点：'
+        + [2,1,0].map(function(v){
+            return '<label><input type="radio" name="sw'+i+'" value="'+v+'"'+(sc === v ? ' checked':'')+'> '+v+'点</label>';
+          }).join('')
+        + '</div>';
+    }
+    if(q.explain) h += '<div class="ex">'+esc(q.explain)+'</div>';
+    h += '</div>';
+  });
+  $('reviewBody').innerHTML = h;
+
+  Q.forEach(function(q,i){
+    if(q.type !== 'written') return;
+    Array.prototype.forEach.call(document.getElementsByName('sw'+i), function(r){
+      r.addEventListener('change', function(){
+        lastResult.scores[i] = +r.value;
+        renderResult();
+        recordStats();
+        var el = $('reviewBody').children[i];
+        var sc = lastResult.scores[i];
+        el.className = 'rev ' + (sc === PT ? 'c' : sc > 0 ? 'p' : 'x');
+        el.querySelector('.qn b').textContent = (sc === PT ? '正解' : sc > 0 ? '部分点' : '不正解') + ' ' + sc + '点';
+      });
+    });
+  });
+}
+
+// ---------------- イベント ----------------
+$('poolN').textContent = META.poolTotal;
+$('startBtn').addEventListener('click', startExam);
+$('nextBtn').addEventListener('click', goNext);
+$('prevBtn').addEventListener('click', goPrev);
+$('finishBtn').addEventListener('click', finish);
+$('reviewBtn').addEventListener('click', function(){
+  var w = $('reviewWrap');
+  if(w.classList.contains('hidden')){
+    renderReview(); w.classList.remove('hidden');
+    $('reviewBtn').textContent = '解答と解説を隠す';
+    w.scrollIntoView({behavior:'smooth'});
+  }else{
+    w.classList.add('hidden'); $('reviewBtn').textContent = '解答と解説を見る';
+  }
+});
+$('againBtn').addEventListener('click', function(){
+  $('reviewWrap').classList.add('hidden');
+  $('reviewBtn').textContent = '解答と解説を見る';
+  startExam();
+});
+$('backTopBtn').addEventListener('click', function(){
+  $('reviewWrap').classList.add('hidden');
+  $('reviewBtn').textContent = '解答と解説を見る';
+  renderStats(); show('start');
+});
+$('resetBtn').addEventListener('click', function(){
+  if(!confirm('これまでの受験記録をすべて消去します。よろしいですか？')) return;
+  Store.clear(); stats = blankStats(); renderStats();
+});
+window.addEventListener('beforeunload', function(e){
+  if(!$('exam').classList.contains('hidden')){ e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('keydown', function(e){
+  if($('exam').classList.contains('hidden')) return;
+  if(e.target.tagName === 'TEXTAREA') return;
+  if(e.key === 'ArrowRight') goNext();
+  if(e.key === 'ArrowLeft')  goPrev();
+});
+
+renderStats();
+})();
+</script>
+</body>
+</html>
